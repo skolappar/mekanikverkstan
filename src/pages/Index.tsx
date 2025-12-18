@@ -64,25 +64,29 @@ const Index = () => {
   }, [gameState, playSound]);
 
   const handleBucketCatch = useCallback((partId: string) => {
-    setCaughtParts(prev => new Set(prev).add(partId));
-    playSound('pop');
-    
-    // Check win condition
-    if (gameState.currentLevel) {
-      const catchObjectives = gameState.currentLevel.objectives.filter(o => o.type === 'catch');
-      if (catchObjectives.length > 0) {
-        const requiredCatches = catchObjectives[0].count || 1;
-        if (caughtParts.size + 1 >= requiredCatches) {
-          setTimeout(() => {
-            playSound('victory');
-            setEarnedStars(1);
-            setShowWin(true);
-            gameState.completeLevel(1);
-          }, 500);
+    setCaughtParts(prev => {
+      const newCaughtParts = new Set(prev).add(partId);
+      
+      // Check win condition with updated count
+      if (gameState.currentLevel) {
+        const catchObjectives = gameState.currentLevel.objectives.filter(o => o.type === 'catch');
+        if (catchObjectives.length > 0) {
+          const requiredCatches = catchObjectives[0].count || 1;
+          if (newCaughtParts.size >= requiredCatches) {
+            setTimeout(() => {
+              playSound('victory');
+              setEarnedStars(1);
+              setShowWin(true);
+              gameState.completeLevel(1);
+            }, 500);
+          }
         }
       }
-    }
-  }, [gameState, caughtParts, playSound]);
+      
+      return newCaughtParts;
+    });
+    playSound('pop');
+  }, [gameState, playSound]);
 
   const handleCollision = useCallback((velocity: number) => {
     if (velocity > 2) {
@@ -181,10 +185,10 @@ const Index = () => {
               soundEnabled={gameState.soundEnabled}
               musicEnabled={gameState.musicEnabled}
               canClear={gameState.placedParts.some(p => !p.isLocked)}
-              onPlay={gameState.startSimulation}
+              onPlay={() => { setCaughtParts(new Set()); gameState.startSimulation(); }}
               onPause={gameState.pauseSimulation}
               onResume={gameState.resumeSimulation}
-              onReset={gameState.stopSimulation}
+              onReset={() => { setCaughtParts(new Set()); gameState.stopSimulation(); }}
               onClear={gameState.clearParts}
               onSpeedChange={gameState.setSimulationSpeed}
               onToggleSound={() => gameState.setSoundEnabled(!gameState.soundEnabled)}
