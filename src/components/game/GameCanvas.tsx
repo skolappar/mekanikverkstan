@@ -361,15 +361,27 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [status, selectedPartId, placedParts, onRemovePart, onUpdatePart, onSelectPart]);
 
+  // Convert screen coordinates to canvas coordinates (compensate for scale/pan)
+  const screenToCanvas = useCallback((clientX: number, clientY: number) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0 };
+    
+    // Get position relative to container center
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    
+    // Remove scale and pan transforms
+    const x = (clientX - centerX) / scale - panOffset.x / scale + width / 2;
+    const y = (clientY - centerY) / scale - panOffset.y / scale + height / 2;
+    
+    return { x, y };
+  }, [scale, panOffset, width, height]);
+
   // Handle mouse/touch interactions
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
     if (status !== 'editing') return;
 
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const { x, y } = screenToCanvas(e.clientX, e.clientY);
 
     // Check if clicking on rotation handle of selected part
     if (selectedPartId) {
@@ -428,20 +440,16 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
 
     onSelectPart(null);
-  }, [status, placedParts, selectedPartId, onSelectPart, ROTATION_HANDLE_DISTANCE]);
+  }, [status, placedParts, selectedPartId, onSelectPart, ROTATION_HANDLE_DISTANCE, screenToCanvas]);
 
   // Handle rotation
   const handleRotationMove = useCallback((e: React.PointerEvent) => {
     if (!isRotating || !selectedPartId || status !== 'editing') return;
 
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-
     const part = placedParts.find(p => p.id === selectedPartId);
     if (!part) return;
 
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const { x, y } = screenToCanvas(e.clientX, e.clientY);
 
     // Calculate angle from part center to mouse position
     const dx = x - part.x;
@@ -454,7 +462,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
 
     onUpdatePart(selectedPartId, { angle });
-  }, [isRotating, selectedPartId, status, placedParts, onUpdatePart]);
+  }, [isRotating, selectedPartId, status, placedParts, onUpdatePart, screenToCanvas]);
 
   const handlePointerMoveAll = useCallback((e: React.PointerEvent) => {
     if (isRotating) {
@@ -463,11 +471,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       // Original drag logic
       if (!isDragging || !selectedPartId || status !== 'editing') return;
 
-      const rect = containerRef.current?.getBoundingClientRect();
-      if (!rect) return;
-
-      const x = e.clientX - rect.left + dragOffset.x;
-      const y = e.clientY - rect.top + dragOffset.y;
+      const { x: canvasX, y: canvasY } = screenToCanvas(e.clientX, e.clientY);
+      const x = canvasX + dragOffset.x;
+      const y = canvasY + dragOffset.y;
 
       const part = placedParts.find(p => p.id === selectedPartId);
       if (!part) return;
@@ -480,7 +486,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
       onUpdatePart(selectedPartId, { x: clampedX, y: clampedY });
     }
-  }, [isRotating, isDragging, selectedPartId, status, dragOffset, width, height, placedParts, onUpdatePart, handleRotationMove]);
+  }, [isRotating, isDragging, selectedPartId, status, dragOffset, width, height, placedParts, onUpdatePart, handleRotationMove, screenToCanvas]);
 
   const handlePointerUp = useCallback(() => {
     setIsDragging(false);
@@ -502,17 +508,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     try {
       const partDef: PartDefinition = JSON.parse(partData);
-      const rect = containerRef.current?.getBoundingClientRect();
-      if (!rect) return;
-
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      const { x, y } = screenToCanvas(e.clientX, e.clientY);
 
       onDropPart(partDef, x, y);
     } catch (err) {
       console.error('Failed to parse dropped part:', err);
     }
-  }, [status, onDropPart]);
+  }, [status, onDropPart, screenToCanvas]);
 
   // Touch gesture handlers for pinch-to-zoom and two-finger pan
   const getDistance = (touches: React.TouchList) => {
