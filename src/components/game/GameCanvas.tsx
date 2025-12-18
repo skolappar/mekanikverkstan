@@ -44,6 +44,23 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const initialPositionsRef = useRef<Map<string, { x: number; y: number; angle: number }>>(new Map());
   const ROTATION_HANDLE_DISTANCE = 50;
 
+  // Touch gesture state for pinch-to-zoom and two-finger pan
+  const [scale, setScale] = useState(1);
+  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
+  const touchStateRef = useRef<{
+    initialDistance: number;
+    initialScale: number;
+    initialPan: { x: number; y: number };
+    initialMidpoint: { x: number; y: number };
+    isGesturing: boolean;
+  }>({
+    initialDistance: 0,
+    initialScale: 1,
+    initialPan: { x: 0, y: 0 },
+    initialMidpoint: { x: 0, y: 0 },
+    isGesturing: false
+  });
+
   // Initialize physics engine
   useEffect(() => {
     if (!containerRef.current) return;
@@ -472,23 +489,111 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
   }, [status, onDropPart]);
 
+  // Touch gesture handlers for pinch-to-zoom and two-finger pan
+  const getDistance = (touches: React.TouchList) => {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  };
+
+  const getMidpoint = (touches: React.TouchList) => ({
+    x: (touches[0].clientX + touches[1].clientX) / 2,
+    y: (touches[0].clientY + touches[1].clientY) / 2
+  });
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const distance = getDistance(e.touches);
+      const midpoint = getMidpoint(e.touches);
+      
+      touchStateRef.current = {
+        initialDistance: distance,
+        initialScale: scale,
+        initialPan: { ...panOffset },
+        initialMidpoint: midpoint,
+        isGesturing: true
+      };
+    }
+  }, [scale, panOffset]);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (e.touches.length === 2 && touchStateRef.current.isGesturing) {
+      e.preventDefault();
+      
+      const currentDistance = getDistance(e.touches);
+      const currentMidpoint = getMidpoint(e.touches);
+      
+      // Calculate new scale (pinch-to-zoom)
+      const scaleRatio = currentDistance / touchStateRef.current.initialDistance;
+      const newScale = Math.min(3, Math.max(0.5, touchStateRef.current.initialScale * scaleRatio));
+      
+      // Calculate pan offset (two-finger pan)
+      const dx = currentMidpoint.x - touchStateRef.current.initialMidpoint.x;
+      const dy = currentMidpoint.y - touchStateRef.current.initialMidpoint.y;
+      
+      setScale(newScale);
+      setPanOffset({
+        x: touchStateRef.current.initialPan.x + dx,
+        y: touchStateRef.current.initialPan.y + dy
+      });
+    }
+  }, []);
+
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (e.touches.length < 2) {
+      touchStateRef.current.isGesturing = false;
+    }
+  }, []);
+
+  const resetZoom = useCallback(() => {
+    setScale(1);
+    setPanOffset({ x: 0, y: 0 });
+  }, []);
+
   return (
-    <div
-      ref={containerRef}
-      className={cn(
-        "relative rounded-xl overflow-hidden shadow-2xl",
-        "bg-gradient-to-b from-sky-200 via-sky-100 to-green-200",
-        "touch-none select-none",
-        status === 'editing' ? 'cursor-crosshair' : 'cursor-default'
+    <div className="relative">
+      {/* Zoom controls */}
+      {(scale !== 1 || panOffset.x !== 0 || panOffset.y !== 0) && (
+        <button
+          onClick={resetZoom}
+          className="absolute top-2 right-2 z-20 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-lg border border-border text-sm font-medium hover:bg-white transition-colors flex items-center gap-1"
+        >
+          <span>🔍</span> Reset View
+        </button>
       )}
-      style={{ width, height }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMoveAll}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
-    >
+      
+      {/* Zoom indicator */}
+      {scale !== 1 && (
+        <div className="absolute top-2 left-2 z-20 bg-black/70 text-white text-xs px-2 py-1 rounded">
+          {Math.round(scale * 100)}%
+        </div>
+      )}
+
+      <div
+        ref={containerRef}
+        className={cn(
+          "relative rounded-xl overflow-hidden shadow-2xl",
+          "bg-gradient-to-b from-sky-200 via-sky-100 to-green-200",
+          "select-none",
+          status === 'editing' ? 'cursor-crosshair' : 'cursor-default'
+        )}
+        style={{ 
+          width, 
+          height,
+          transform: `scale(${scale}) translate(${panOffset.x / scale}px, ${panOffset.y / scale}px)`,
+          transformOrigin: 'center center'
+        }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMoveAll}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+      >
       {/* Grid overlay for editing */}
       {status === 'editing' && (
         <div
@@ -593,6 +698,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           <span className="drop-shadow-md">{part.partDef.icon}</span>
         </div>
       ))}
+    </div>
     </div>
   );
 };
