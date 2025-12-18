@@ -306,6 +306,42 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     };
   }, [status, placedParts]);
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (status !== 'editing') return;
+      
+      // Delete or Backspace - remove selected part
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedPartId) {
+        const part = placedParts.find(p => p.id === selectedPartId);
+        if (part && !part.isLocked) {
+          e.preventDefault();
+          onRemovePart(selectedPartId);
+        }
+      }
+      
+      // R - rotate 15 degrees (Shift+R for -15 degrees)
+      if (e.key === 'r' || e.key === 'R') {
+        if (selectedPartId) {
+          const part = placedParts.find(p => p.id === selectedPartId);
+          if (part && !part.isLocked) {
+            e.preventDefault();
+            const delta = e.shiftKey ? -15 : 15;
+            onUpdatePart(selectedPartId, { angle: part.angle + delta });
+          }
+        }
+      }
+      
+      // Escape - deselect
+      if (e.key === 'Escape') {
+        onSelectPart(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [status, selectedPartId, placedParts, onRemovePart, onUpdatePart, onSelectPart]);
+
   // Handle mouse/touch interactions
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
     if (status !== 'editing') return;
