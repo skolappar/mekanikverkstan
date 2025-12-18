@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { PartDefinition } from '@/lib/parts';
+import { PartDefinition, getPartById } from '@/lib/parts';
 import { Level, getLevelById } from '@/lib/levels';
 
 export interface PlacedPart {
@@ -91,7 +91,7 @@ export function useGameState() {
     
     // Load pre-placed parts
     const parts: PlacedPart[] = level.preplacedParts.map((pp, idx) => {
-      const partDef = require('@/lib/parts').getPartById(pp.partId);
+      const partDef = getPartById(pp.partId);
       return {
         id: `level-part-${idx}`,
         partDef,
@@ -228,7 +228,7 @@ export function useGameState() {
     try {
       const data = JSON.parse(atob(encoded));
       const parts: PlacedPart[] = data.parts.map((p: any, idx: number) => {
-        const partDef = require('@/lib/parts').getPartById(p.partId);
+        const partDef = getPartById(p.partId);
         return {
           id: `shared-part-${idx}`,
           partDef,
