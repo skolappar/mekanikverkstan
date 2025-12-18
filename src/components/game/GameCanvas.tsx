@@ -721,6 +721,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           part={part}
           isSelected={selectedPartId === part.id}
           scale={1}
+          isRunning={status === 'running'}
         />
       ))}
     </div>

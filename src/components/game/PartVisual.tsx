@@ -5,6 +5,7 @@ interface PartVisualProps {
   part: PlacedPart;
   isSelected?: boolean;
   scale?: number;
+  isRunning?: boolean;
 }
 
 // Helper functions for color manipulation
@@ -46,7 +47,7 @@ const darken = (hex: string, amount: number = 20) => {
   return hslToString(h, s, Math.max(0, l - amount));
 };
 
-export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale = 1 }) => {
+export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale = 1, isRunning = false }) => {
   const { partDef, x, y, angle } = part;
   const color = partDef.color;
   
@@ -241,6 +242,7 @@ export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale 
                 4px 4px 12px rgba(0,0,0,0.3)
               `,
               border: `3px solid ${darken(color, 30)}`,
+              animation: isRunning ? 'spin 2s linear infinite' : 'none',
               ...selectionGlow,
             }}
           >
@@ -251,6 +253,7 @@ export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale 
                 inset: '-8px',
                 borderRadius: '50%',
                 border: `8px dashed ${darken(color, 15)}`,
+                animation: isRunning ? 'spin 2s linear infinite' : 'none',
               }}
             />
             <span
@@ -397,7 +400,6 @@ export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale 
           <div
             style={{
               ...getWrapperStyle(width, height),
-              background: `repeating-linear-gradient(90deg, ${darken(color, 20)} 0px, ${color} 10px, ${darken(color, 20)} 20px)`,
               borderRadius: '4px',
               boxShadow: `
                 inset 0 3px 6px rgba(0,0,0,0.3),
@@ -405,9 +407,20 @@ export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale 
                 3px 3px 10px rgba(0,0,0,0.25)
               `,
               border: `3px solid ${darken(color, 30)}`,
+              overflow: 'hidden',
               ...selectionGlow,
             }}
           >
+            {/* Animated belt surface */}
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background: `repeating-linear-gradient(90deg, ${darken(color, 20)} 0px, ${color} 10px, ${darken(color, 20)} 20px)`,
+                backgroundSize: '40px 100%',
+                animation: isRunning ? 'conveyorMove 0.5s linear infinite' : 'none',
+              }}
+            />
             {/* Conveyor rollers */}
             <div
               style={{
@@ -419,6 +432,7 @@ export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale 
                 transform: 'translateY(-50%)',
                 background: `radial-gradient(circle, ${lighten(color, 20)}, ${darken(color, 10)})`,
                 borderRadius: '50%',
+                animation: isRunning ? 'spin 0.3s linear infinite' : 'none',
               }}
             />
             <div
@@ -431,6 +445,7 @@ export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale 
                 transform: 'translateY(-50%)',
                 background: `radial-gradient(circle, ${lighten(color, 20)}, ${darken(color, 10)})`,
                 borderRadius: '50%',
+                animation: isRunning ? 'spin 0.3s linear infinite' : 'none',
               }}
             />
             <span
@@ -440,6 +455,7 @@ export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale 
                 left: '50%',
                 transform: 'translate(-50%, -50%)',
                 fontSize: `${Math.max(12, Math.min(width, height) * scale * 0.35)}px`,
+                zIndex: 2,
               }}
             >
               {partDef.icon}
@@ -461,20 +477,82 @@ export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale 
                 4px 4px 12px rgba(0,0,0,0.25)
               `,
               border: `2px solid ${darken(color, 25)}`,
+              overflow: 'hidden',
               ...selectionGlow,
             }}
           >
-            <span
+            {/* Fan blades container */}
+            <div
               style={{
                 position: 'absolute',
                 top: '50%',
                 left: '50%',
+                width: '80%',
+                height: '80%',
                 transform: 'translate(-50%, -50%)',
-                fontSize: `${Math.max(16, Math.min(width, height) * scale * 0.5)}px`,
+                animation: isRunning ? 'spin 0.15s linear infinite' : 'none',
               }}
             >
-              {partDef.icon}
-            </span>
+              {/* Fan blades */}
+              {[0, 90, 180, 270].map((rotation) => (
+                <div
+                  key={rotation}
+                  style={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    width: '35%',
+                    height: '8px',
+                    background: `linear-gradient(90deg, ${darken(color, 30)}, ${lighten(color, 10)})`,
+                    borderRadius: '4px',
+                    transformOrigin: '0% 50%',
+                    transform: `rotate(${rotation}deg)`,
+                  }}
+                />
+              ))}
+              {/* Center hub */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  width: '20%',
+                  height: '20%',
+                  transform: 'translate(-50%, -50%)',
+                  background: `radial-gradient(circle, ${lighten(color, 30)}, ${darken(color, 20)})`,
+                  borderRadius: '50%',
+                  boxShadow: 'inset 0 0 4px rgba(0,0,0,0.4)',
+                }}
+              />
+            </div>
+            {/* Wind effect when running */}
+            {isRunning && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  right: '-20px',
+                  transform: 'translateY(-50%)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
+                  animation: 'windWave 0.5s ease-in-out infinite',
+                }}
+              >
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    style={{
+                      width: '15px',
+                      height: '2px',
+                      background: `rgba(200, 220, 255, ${0.6 - i * 0.15})`,
+                      borderRadius: '1px',
+                      animation: `windLine 0.3s ease-in-out infinite ${i * 0.1}s`,
+                    }}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         );
       }
