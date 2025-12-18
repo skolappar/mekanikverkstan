@@ -3,7 +3,7 @@ import Matter from 'matter-js';
 import { PlacedPart, GameStatus } from '@/hooks/useGameState';
 import { PartDefinition } from '@/lib/parts';
 import { cn } from '@/lib/utils';
-
+import { PartVisual } from './PartVisual';
 interface GameCanvasProps {
   width: number;
   height: number;
@@ -146,10 +146,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const { partDef, x, y, angle, id } = part;
     let body: Matter.Body;
 
+    // Make physics bodies invisible - we render custom visuals instead
     const renderOptions = {
-      fillStyle: partDef.color,
-      strokeStyle: partDef.isStatic ? '#fff' : '#000',
-      lineWidth: 2
+      fillStyle: 'transparent',
+      strokeStyle: 'transparent',
+      lineWidth: 0,
+      visible: false
     };
 
     if (partDef.isCircle && partDef.radius) {
@@ -385,20 +387,43 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       }
     }
 
-    // Find clicked part
+    // Find clicked part with improved hit detection
     for (let i = placedParts.length - 1; i >= 0; i--) {
       const part = placedParts[i];
       if (part.isLocked) continue;
 
-      const halfW = part.partDef.width / 2;
-      const halfH = part.partDef.height / 2;
-
-      if (x >= part.x - halfW && x <= part.x + halfW &&
-          y >= part.y - halfH && y <= part.y + halfH) {
-        onSelectPart(part.id);
-        setIsDragging(true);
-        setDragOffset({ x: part.x - x, y: part.y - y });
-        return;
+      const padding = 8; // Extra tolerance for easier grabbing
+      
+      // For circles, use distance-based detection
+      if (part.partDef.isCircle && part.partDef.radius) {
+        const dist = Math.sqrt((x - part.x) ** 2 + (y - part.y) ** 2);
+        if (dist <= part.partDef.radius + padding) {
+          onSelectPart(part.id);
+          setIsDragging(true);
+          setDragOffset({ x: part.x - x, y: part.y - y });
+          return;
+        }
+      } else {
+        // For rectangles, account for rotation
+        const angleRad = -part.angle * (Math.PI / 180);
+        const cos = Math.cos(angleRad);
+        const sin = Math.sin(angleRad);
+        
+        // Transform point into part's local coordinate system
+        const dx = x - part.x;
+        const dy = y - part.y;
+        const localX = dx * cos - dy * sin;
+        const localY = dx * sin + dy * cos;
+        
+        const halfW = part.partDef.width / 2 + padding;
+        const halfH = part.partDef.height / 2 + padding;
+        
+        if (Math.abs(localX) <= halfW && Math.abs(localY) <= halfH) {
+          onSelectPart(part.id);
+          setIsDragging(true);
+          setDragOffset({ x: part.x - x, y: part.y - y });
+          return;
+        }
       }
     }
 
@@ -615,16 +640,26 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             
             return (
               <div key={`selection-${part.id}`}>
-                {/* Selection border */}
+                {/* Selection border - adapts to circles */}
                 <div
-                  className="absolute border-2 border-yellow-400 rounded-lg pointer-events-none"
+                  className="absolute border-2 border-yellow-400 pointer-events-none animate-pulse"
                   style={{
-                    left: part.x - part.partDef.width / 2 - 4,
-                    top: part.y - part.partDef.height / 2 - 4,
-                    width: part.partDef.width + 8,
-                    height: part.partDef.height + 8,
-                    transform: `rotate(${part.angle}deg)`,
-                    transformOrigin: 'center'
+                    left: part.x - (part.partDef.isCircle && part.partDef.radius 
+                      ? part.partDef.radius + 4 
+                      : part.partDef.width / 2 + 4),
+                    top: part.y - (part.partDef.isCircle && part.partDef.radius 
+                      ? part.partDef.radius + 4 
+                      : part.partDef.height / 2 + 4),
+                    width: part.partDef.isCircle && part.partDef.radius 
+                      ? part.partDef.radius * 2 + 8 
+                      : part.partDef.width + 8,
+                    height: part.partDef.isCircle && part.partDef.radius 
+                      ? part.partDef.radius * 2 + 8 
+                      : part.partDef.height + 8,
+                    borderRadius: part.partDef.isCircle ? '50%' : '8px',
+                    transform: part.partDef.isCircle ? 'none' : `rotate(${part.angle}deg)`,
+                    transformOrigin: 'center',
+                    boxShadow: '0 0 12px 2px rgba(250, 204, 21, 0.5)'
                   }}
                 />
                 
@@ -679,24 +714,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </>
       )}
 
-      {/* Part labels/icons overlay */}
+      {/* Stunning part visuals overlay */}
       {placedParts.map(part => (
-        <div
-          key={`icon-${part.id}`}
-          className={cn(
-            "absolute flex items-center justify-center text-2xl pointer-events-none",
-            part.isLocked && "opacity-70"
-          )}
-          style={{
-            left: part.x,
-            top: part.y,
-            transform: `translate(-50%, -50%) rotate(${part.angle}deg)`,
-            width: part.partDef.width,
-            height: part.partDef.height
-          }}
-        >
-          <span className="drop-shadow-md">{part.partDef.icon}</span>
-        </div>
+        <PartVisual
+          key={`visual-${part.id}`}
+          part={part}
+          isSelected={selectedPartId === part.id}
+          scale={1}
+        />
       ))}
     </div>
     </div>
