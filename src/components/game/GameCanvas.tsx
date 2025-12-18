@@ -16,6 +16,7 @@ interface GameCanvasProps {
   onRemovePart: (id: string) => void;
   onDropPart?: (partDef: PartDefinition, x: number, y: number) => void;
   onBucketCatch?: (partId: string) => void;
+  onCollision?: (velocity: number) => void;
 }
 
 export const GameCanvas: React.FC<GameCanvasProps> = ({
@@ -29,7 +30,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   onUpdatePart,
   onRemovePart,
   onDropPart,
-  onBucketCatch
+  onBucketCatch,
+  onCollision
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<Matter.Engine | null>(null);
@@ -85,7 +87,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     ];
     Matter.Composite.add(engine.world, walls);
 
-    // Collision detection for buckets
+    // Collision detection for buckets and sounds
     Matter.Events.on(engine, 'collisionStart', (event) => {
       event.pairs.forEach(pair => {
         const isBucketA = pair.bodyA.label?.startsWith('bucket-');
@@ -96,6 +98,15 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           if (otherBody.label && !otherBody.label.startsWith('wall') && !otherBody.label.startsWith('bucket-')) {
             onBucketCatch(otherBody.label);
           }
+        }
+
+        // Calculate collision velocity for sound
+        if (onCollision) {
+          const relativeVelocity = Math.sqrt(
+            Math.pow(pair.bodyA.velocity.x - pair.bodyB.velocity.x, 2) +
+            Math.pow(pair.bodyA.velocity.y - pair.bodyB.velocity.y, 2)
+          );
+          onCollision(relativeVelocity);
         }
       });
     });
