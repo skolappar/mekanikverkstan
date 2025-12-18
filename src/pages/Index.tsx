@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useGameState, PlacedPart } from '@/hooks/useGameState';
+import { useGameSounds } from '@/hooks/useGameSounds';
 import { MainMenu } from '@/components/game/MainMenu';
 import { GameCanvas } from '@/components/game/GameCanvas';
 import { PartsLibrary } from '@/components/game/PartsLibrary';
@@ -14,6 +15,7 @@ import { toast } from 'sonner';
 
 const Index = () => {
   const gameState = useGameState();
+  const { playSound } = useGameSounds(gameState.soundEnabled);
   const [showHints, setShowHints] = useState(false);
   const [showWin, setShowWin] = useState(false);
   const [earnedStars, setEarnedStars] = useState(1);
@@ -58,10 +60,12 @@ const Index = () => {
 
   const handleDropPart = useCallback((partDef: PartDefinition, x: number, y: number) => {
     gameState.addPart(partDef, x, y);
-  }, [gameState]);
+    playSound('drop');
+  }, [gameState, playSound]);
 
   const handleBucketCatch = useCallback((partId: string) => {
     setCaughtParts(prev => new Set(prev).add(partId));
+    playSound('pop');
     
     // Check win condition
     if (gameState.currentLevel) {
@@ -70,14 +74,23 @@ const Index = () => {
         const requiredCatches = catchObjectives[0].count || 1;
         if (caughtParts.size + 1 >= requiredCatches) {
           setTimeout(() => {
-            setEarnedStars(1); // Basic implementation
+            playSound('victory');
+            setEarnedStars(1);
             setShowWin(true);
             gameState.completeLevel(1);
           }, 500);
         }
       }
     }
-  }, [gameState, caughtParts]);
+  }, [gameState, caughtParts, playSound]);
+
+  const handleCollision = useCallback((velocity: number) => {
+    if (velocity > 2) {
+      playSound('collision');
+    } else if (velocity > 0.5) {
+      playSound('bounce');
+    }
+  }, [playSound]);
 
   const handleNextLevel = () => {
     setShowWin(false);
@@ -159,6 +172,7 @@ const Index = () => {
               onRemovePart={gameState.removePart}
               onDropPart={handleDropPart}
               onBucketCatch={handleBucketCatch}
+              onCollision={handleCollision}
             />
 
             <GameControls
