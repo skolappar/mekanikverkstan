@@ -39,8 +39,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const runnerRef = useRef<Matter.Runner | null>(null);
   const bodiesMapRef = useRef<Map<string, Matter.Body>>(new Map());
   const [isDragging, setIsDragging] = useState(false);
+  const [isRotating, setIsRotating] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const initialPositionsRef = useRef<Map<string, { x: number; y: number; angle: number }>>(new Map());
+  const ROTATION_HANDLE_DISTANCE = 50;
 
   // Initialize physics engine
   useEffect(() => {
@@ -314,6 +316,22 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
+    // Check if clicking on rotation handle of selected part
+    if (selectedPartId) {
+      const selectedPart = placedParts.find(p => p.id === selectedPartId);
+      if (selectedPart && !selectedPart.isLocked) {
+        const angleRad = selectedPart.angle * (Math.PI / 180);
+        const handleX = selectedPart.x + Math.sin(angleRad) * ROTATION_HANDLE_DISTANCE;
+        const handleY = selectedPart.y - Math.cos(angleRad) * ROTATION_HANDLE_DISTANCE;
+        const distToHandle = Math.sqrt((x - handleX) ** 2 + (y - handleY) ** 2);
+        
+        if (distToHandle < 20) {
+          setIsRotating(true);
+          return;
+        }
+      }
+    }
+
     // Find clicked part
     for (let i = placedParts.length - 1; i >= 0; i--) {
       const part = placedParts[i];
@@ -332,32 +350,63 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
 
     onSelectPart(null);
-  }, [status, placedParts, onSelectPart]);
+  }, [status, placedParts, selectedPartId, onSelectPart, ROTATION_HANDLE_DISTANCE]);
 
-  const handlePointerMove = useCallback((e: React.PointerEvent) => {
-    if (!isDragging || !selectedPartId || status !== 'editing') return;
+  // Handle rotation
+  const handleRotationMove = useCallback((e: React.PointerEvent) => {
+    if (!isRotating || !selectedPartId || status !== 'editing') return;
 
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
 
-    const x = e.clientX - rect.left + dragOffset.x;
-    const y = e.clientY - rect.top + dragOffset.y;
-
-    // Clamp to canvas bounds
     const part = placedParts.find(p => p.id === selectedPartId);
     if (!part) return;
 
-    const halfW = part.partDef.width / 2;
-    const halfH = part.partDef.height / 2;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
 
-    const clampedX = Math.max(halfW, Math.min(width - halfW, x));
-    const clampedY = Math.max(halfH, Math.min(height - halfH, y));
+    // Calculate angle from part center to mouse position
+    const dx = x - part.x;
+    const dy = y - part.y;
+    let angle = Math.atan2(dx, -dy) * (180 / Math.PI);
+    
+    // Snap to 15-degree increments when shift is held
+    if (e.shiftKey) {
+      angle = Math.round(angle / 15) * 15;
+    }
 
-    onUpdatePart(selectedPartId, { x: clampedX, y: clampedY });
-  }, [isDragging, selectedPartId, status, dragOffset, width, height, placedParts, onUpdatePart]);
+    onUpdatePart(selectedPartId, { angle });
+  }, [isRotating, selectedPartId, status, placedParts, onUpdatePart]);
+
+  const handlePointerMoveAll = useCallback((e: React.PointerEvent) => {
+    if (isRotating) {
+      handleRotationMove(e);
+    } else {
+      // Original drag logic
+      if (!isDragging || !selectedPartId || status !== 'editing') return;
+
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+
+      const x = e.clientX - rect.left + dragOffset.x;
+      const y = e.clientY - rect.top + dragOffset.y;
+
+      const part = placedParts.find(p => p.id === selectedPartId);
+      if (!part) return;
+
+      const halfW = part.partDef.width / 2;
+      const halfH = part.partDef.height / 2;
+
+      const clampedX = Math.max(halfW, Math.min(width - halfW, x));
+      const clampedY = Math.max(halfH, Math.min(height - halfH, y));
+
+      onUpdatePart(selectedPartId, { x: clampedX, y: clampedY });
+    }
+  }, [isRotating, isDragging, selectedPartId, status, dragOffset, width, height, placedParts, onUpdatePart, handleRotationMove]);
 
   const handlePointerUp = useCallback(() => {
     setIsDragging(false);
+    setIsRotating(false);
   }, []);
 
   // Handle drag and drop from parts palette
@@ -398,7 +447,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       )}
       style={{ width, height }}
       onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
+      onPointerMove={handlePointerMoveAll}
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
       onDragOver={handleDragOver}
@@ -415,22 +464,77 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         />
       )}
 
-      {/* Selection highlight */}
+      {/* Selection highlight with rotation handle */}
       {selectedPartId && status === 'editing' && (
         <>
-          {placedParts.filter(p => p.id === selectedPartId).map(part => (
-            <div
-              key={`selection-${part.id}`}
-              className="absolute border-2 border-yellow-400 rounded-lg pointer-events-none animate-pulse"
-              style={{
-                left: part.x - part.partDef.width / 2 - 4,
-                top: part.y - part.partDef.height / 2 - 4,
-                width: part.partDef.width + 8,
-                height: part.partDef.height + 8,
-                transform: `rotate(${part.angle}deg)`
-              }}
-            />
-          ))}
+          {placedParts.filter(p => p.id === selectedPartId && !p.isLocked).map(part => {
+            const angleRad = part.angle * (Math.PI / 180);
+            const handleX = Math.sin(angleRad) * ROTATION_HANDLE_DISTANCE;
+            const handleY = -Math.cos(angleRad) * ROTATION_HANDLE_DISTANCE;
+            
+            return (
+              <div key={`selection-${part.id}`}>
+                {/* Selection border */}
+                <div
+                  className="absolute border-2 border-yellow-400 rounded-lg pointer-events-none"
+                  style={{
+                    left: part.x - part.partDef.width / 2 - 4,
+                    top: part.y - part.partDef.height / 2 - 4,
+                    width: part.partDef.width + 8,
+                    height: part.partDef.height + 8,
+                    transform: `rotate(${part.angle}deg)`,
+                    transformOrigin: 'center'
+                  }}
+                />
+                
+                {/* Rotation line */}
+                <svg
+                  className="absolute pointer-events-none"
+                  style={{
+                    left: part.x - 2,
+                    top: part.y - ROTATION_HANDLE_DISTANCE,
+                    width: 4,
+                    height: ROTATION_HANDLE_DISTANCE,
+                    transform: `rotate(${part.angle}deg)`,
+                    transformOrigin: `2px ${ROTATION_HANDLE_DISTANCE}px`
+                  }}
+                >
+                  <line
+                    x1="2" y1="0" x2="2" y2={ROTATION_HANDLE_DISTANCE}
+                    stroke="#facc15"
+                    strokeWidth="2"
+                    strokeDasharray="4 2"
+                  />
+                </svg>
+                
+                {/* Rotation handle */}
+                <div
+                  className={cn(
+                    "absolute w-8 h-8 rounded-full border-2 border-yellow-400 bg-white shadow-lg cursor-grab active:cursor-grabbing",
+                    "flex items-center justify-center text-yellow-600 hover:bg-yellow-50 transition-colors",
+                    isRotating && "bg-yellow-100 scale-110"
+                  )}
+                  style={{
+                    left: part.x + handleX - 16,
+                    top: part.y + handleY - 16
+                  }}
+                >
+                  <span className="text-sm">↻</span>
+                </div>
+                
+                {/* Angle indicator */}
+                <div
+                  className="absolute bg-black/70 text-white text-xs px-2 py-0.5 rounded pointer-events-none"
+                  style={{
+                    left: part.x + handleX + 20,
+                    top: part.y + handleY - 10
+                  }}
+                >
+                  {Math.round(part.angle)}°
+                </div>
+              </div>
+            );
+          })}
         </>
       )}
 
