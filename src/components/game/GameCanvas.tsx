@@ -1,0 +1,447 @@
+import React, { useRef, useEffect, useState, useCallback } from 'react';
+import Matter from 'matter-js';
+import { PlacedPart, GameStatus } from '@/hooks/useGameState';
+import { PartDefinition } from '@/lib/parts';
+import { cn } from '@/lib/utils';
+
+interface GameCanvasProps {
+  width: number;
+  height: number;
+  placedParts: PlacedPart[];
+  selectedPartId: string | null;
+  status: GameStatus;
+  simulationSpeed: number;
+  onSelectPart: (id: string | null) => void;
+  onUpdatePart: (id: string, updates: Partial<PlacedPart>) => void;
+  onRemovePart: (id: string) => void;
+  onDropPart?: (partDef: PartDefinition, x: number, y: number) => void;
+  onBucketCatch?: (partId: string) => void;
+}
+
+export const GameCanvas: React.FC<GameCanvasProps> = ({
+  width,
+  height,
+  placedParts,
+  selectedPartId,
+  status,
+  simulationSpeed,
+  onSelectPart,
+  onUpdatePart,
+  onRemovePart,
+  onDropPart,
+  onBucketCatch
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const engineRef = useRef<Matter.Engine | null>(null);
+  const renderRef = useRef<Matter.Render | null>(null);
+  const runnerRef = useRef<Matter.Runner | null>(null);
+  const bodiesMapRef = useRef<Map<string, Matter.Body>>(new Map());
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const initialPositionsRef = useRef<Map<string, { x: number; y: number; angle: number }>>(new Map());
+
+  // Initialize physics engine
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const engine = Matter.Engine.create({
+      gravity: { x: 0, y: 1 }
+    });
+    engineRef.current = engine;
+
+    const render = Matter.Render.create({
+      element: containerRef.current,
+      engine: engine,
+      options: {
+        width,
+        height,
+        wireframes: false,
+        background: 'transparent',
+        pixelRatio: window.devicePixelRatio || 1
+      }
+    });
+    renderRef.current = render;
+
+    const runner = Matter.Runner.create();
+    runnerRef.current = runner;
+
+    // Add floor and walls
+    const walls = [
+      Matter.Bodies.rectangle(width / 2, height + 25, width + 100, 50, {
+        isStatic: true,
+        render: { fillStyle: '#64748b' },
+        label: 'wall-floor'
+      }),
+      Matter.Bodies.rectangle(-25, height / 2, 50, height, {
+        isStatic: true,
+        render: { fillStyle: '#64748b' },
+        label: 'wall-left'
+      }),
+      Matter.Bodies.rectangle(width + 25, height / 2, 50, height, {
+        isStatic: true,
+        render: { fillStyle: '#64748b' },
+        label: 'wall-right'
+      })
+    ];
+    Matter.Composite.add(engine.world, walls);
+
+    // Collision detection for buckets
+    Matter.Events.on(engine, 'collisionStart', (event) => {
+      event.pairs.forEach(pair => {
+        const isBucketA = pair.bodyA.label?.startsWith('bucket-');
+        const isBucketB = pair.bodyB.label?.startsWith('bucket-');
+
+        if ((isBucketA || isBucketB) && onBucketCatch) {
+          const otherBody = isBucketA ? pair.bodyB : pair.bodyA;
+          if (otherBody.label && !otherBody.label.startsWith('wall') && !otherBody.label.startsWith('bucket-')) {
+            onBucketCatch(otherBody.label);
+          }
+        }
+      });
+    });
+
+    Matter.Render.run(render);
+
+    return () => {
+      Matter.Render.stop(render);
+      Matter.Runner.stop(runner);
+      Matter.Engine.clear(engine);
+      render.canvas.remove();
+      bodiesMapRef.current.clear();
+    };
+  }, [width, height, onBucketCatch]);
+
+  // Create body for a part
+  const createBody = useCallback((part: PlacedPart) => {
+    const { partDef, x, y, angle, id } = part;
+    let body: Matter.Body;
+
+    const renderOptions = {
+      fillStyle: partDef.color,
+      strokeStyle: partDef.isStatic ? '#fff' : '#000',
+      lineWidth: 2
+    };
+
+    if (partDef.isCircle && partDef.radius) {
+      body = Matter.Bodies.circle(x, y, partDef.radius, {
+        isStatic: partDef.isStatic || false,
+        restitution: partDef.restitution || 0.5,
+        friction: partDef.friction || 0.5,
+        density: partDef.density || 0.001,
+        isSensor: partDef.isSensor || false,
+        angle: angle * (Math.PI / 180),
+        label: partDef.specialBehavior === 'bucket' ? `bucket-${id}` : id,
+        render: renderOptions
+      });
+    } else {
+      body = Matter.Bodies.rectangle(x, y, partDef.width, partDef.height, {
+        isStatic: partDef.isStatic || false,
+        restitution: partDef.restitution || 0.5,
+        friction: partDef.friction || 0.5,
+        density: partDef.density || 0.001,
+        isSensor: partDef.isSensor || false,
+        angle: angle * (Math.PI / 180),
+        label: partDef.specialBehavior === 'bucket' ? `bucket-${id}` : id,
+        render: renderOptions
+      });
+    }
+
+    return body;
+  }, []);
+
+  // Sync parts with physics world
+  useEffect(() => {
+    if (!engineRef.current) return;
+
+    const engine = engineRef.current;
+    const currentIds = new Set(placedParts.map(p => p.id));
+
+    // Remove bodies that no longer exist
+    bodiesMapRef.current.forEach((body, id) => {
+      if (!currentIds.has(id)) {
+        Matter.Composite.remove(engine.world, body);
+        bodiesMapRef.current.delete(id);
+      }
+    });
+
+    // Add or update bodies
+    placedParts.forEach(part => {
+      const existingBody = bodiesMapRef.current.get(part.id);
+      if (!existingBody) {
+        const body = createBody(part);
+        Matter.Composite.add(engine.world, body);
+        bodiesMapRef.current.set(part.id, body);
+      } else if (status === 'editing') {
+        Matter.Body.setPosition(existingBody, { x: part.x, y: part.y });
+        Matter.Body.setAngle(existingBody, part.angle * (Math.PI / 180));
+        Matter.Body.setVelocity(existingBody, { x: 0, y: 0 });
+        Matter.Body.setAngularVelocity(existingBody, 0);
+      }
+    });
+  }, [placedParts, status, createBody]);
+
+  // Handle simulation state changes
+  useEffect(() => {
+    if (!runnerRef.current || !engineRef.current) return;
+
+    const runner = runnerRef.current;
+    const engine = engineRef.current;
+
+    if (status === 'running') {
+      // Store initial positions before starting
+      initialPositionsRef.current.clear();
+      placedParts.forEach(part => {
+        initialPositionsRef.current.set(part.id, { x: part.x, y: part.y, angle: part.angle });
+      });
+      Matter.Runner.run(runner, engine);
+    } else if (status === 'paused') {
+      Matter.Runner.stop(runner);
+    } else if (status === 'editing') {
+      Matter.Runner.stop(runner);
+      // Reset positions
+      placedParts.forEach(part => {
+        const body = bodiesMapRef.current.get(part.id);
+        const initial = initialPositionsRef.current.get(part.id);
+        if (body && initial) {
+          Matter.Body.setPosition(body, { x: initial.x, y: initial.y });
+          Matter.Body.setAngle(body, initial.angle * (Math.PI / 180));
+          Matter.Body.setVelocity(body, { x: 0, y: 0 });
+          Matter.Body.setAngularVelocity(body, 0);
+        }
+      });
+    }
+  }, [status, placedParts]);
+
+  // Handle speed changes
+  useEffect(() => {
+    if (engineRef.current) {
+      engineRef.current.timing.timeScale = simulationSpeed;
+    }
+  }, [simulationSpeed]);
+
+  // Apply special behaviors during simulation
+  useEffect(() => {
+    if (!engineRef.current) return;
+
+    const engine = engineRef.current;
+
+    const handleBeforeUpdate = () => {
+      if (status !== 'running') return;
+
+      bodiesMapRef.current.forEach((body) => {
+        const part = placedParts.find(p => p.id === body.label || `bucket-${p.id}` === body.label);
+        if (!part) return;
+
+        // Balloon behavior - float upward
+        if (part.partDef.specialBehavior === 'balloon') {
+          Matter.Body.applyForce(body, body.position, { x: 0, y: -0.0008 });
+        }
+
+        // Conveyor behavior
+        if (part.partDef.specialBehavior === 'conveyor-left' || part.partDef.specialBehavior === 'conveyor-right') {
+          const direction = part.partDef.specialBehavior === 'conveyor-left' ? -1 : 1;
+          const topY = body.position.y - part.partDef.height / 2;
+          
+          bodiesMapRef.current.forEach((otherBody) => {
+            if (otherBody === body) return;
+            if (otherBody.isStatic) return;
+            
+            const otherBottom = otherBody.position.y + 20;
+            const isOnTop = Math.abs(otherBottom - topY) < 10 &&
+                           Math.abs(otherBody.position.x - body.position.x) < part.partDef.width / 2;
+            
+            if (isOnTop) {
+              Matter.Body.applyForce(otherBody, otherBody.position, { x: direction * 0.0003, y: 0 });
+            }
+          });
+        }
+
+        // Fan behavior
+        if (part.partDef.specialBehavior === 'fan') {
+          const fanX = body.position.x;
+          const fanY = body.position.y;
+          
+          bodiesMapRef.current.forEach((otherBody) => {
+            if (otherBody === body) return;
+            if (otherBody.isStatic) return;
+            
+            const dx = otherBody.position.x - fanX;
+            const dy = otherBody.position.y - fanY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            
+            if (dist < 150 && dist > 0) {
+              const force = 0.0002 * (1 - dist / 150);
+              Matter.Body.applyForce(otherBody, otherBody.position, {
+                x: (dx / dist) * force,
+                y: -0.0001
+              });
+            }
+          });
+        }
+
+        // Spring behavior
+        if (part.partDef.specialBehavior === 'spring' || part.partDef.restitution && part.partDef.restitution > 1.5) {
+          // Springs are handled via high restitution
+        }
+      });
+    };
+
+    Matter.Events.on(engine, 'beforeUpdate', handleBeforeUpdate);
+
+    return () => {
+      Matter.Events.off(engine, 'beforeUpdate', handleBeforeUpdate);
+    };
+  }, [status, placedParts]);
+
+  // Handle mouse/touch interactions
+  const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    if (status !== 'editing') return;
+
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    // Find clicked part
+    for (let i = placedParts.length - 1; i >= 0; i--) {
+      const part = placedParts[i];
+      if (part.isLocked) continue;
+
+      const halfW = part.partDef.width / 2;
+      const halfH = part.partDef.height / 2;
+
+      if (x >= part.x - halfW && x <= part.x + halfW &&
+          y >= part.y - halfH && y <= part.y + halfH) {
+        onSelectPart(part.id);
+        setIsDragging(true);
+        setDragOffset({ x: part.x - x, y: part.y - y });
+        return;
+      }
+    }
+
+    onSelectPart(null);
+  }, [status, placedParts, onSelectPart]);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent) => {
+    if (!isDragging || !selectedPartId || status !== 'editing') return;
+
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+
+    const x = e.clientX - rect.left + dragOffset.x;
+    const y = e.clientY - rect.top + dragOffset.y;
+
+    // Clamp to canvas bounds
+    const part = placedParts.find(p => p.id === selectedPartId);
+    if (!part) return;
+
+    const halfW = part.partDef.width / 2;
+    const halfH = part.partDef.height / 2;
+
+    const clampedX = Math.max(halfW, Math.min(width - halfW, x));
+    const clampedY = Math.max(halfH, Math.min(height - halfH, y));
+
+    onUpdatePart(selectedPartId, { x: clampedX, y: clampedY });
+  }, [isDragging, selectedPartId, status, dragOffset, width, height, placedParts, onUpdatePart]);
+
+  const handlePointerUp = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+
+  // Handle drag and drop from parts palette
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    if (status !== 'editing' || !onDropPart) return;
+
+    const partData = e.dataTransfer.getData('application/json');
+    if (!partData) return;
+
+    try {
+      const partDef: PartDefinition = JSON.parse(partData);
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      onDropPart(partDef, x, y);
+    } catch (err) {
+      console.error('Failed to parse dropped part:', err);
+    }
+  }, [status, onDropPart]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={cn(
+        "relative rounded-xl overflow-hidden shadow-2xl",
+        "bg-gradient-to-b from-sky-200 via-sky-100 to-green-200",
+        "touch-none select-none",
+        status === 'editing' ? 'cursor-crosshair' : 'cursor-default'
+      )}
+      style={{ width, height }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerUp}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+    >
+      {/* Grid overlay for editing */}
+      {status === 'editing' && (
+        <div
+          className="absolute inset-0 pointer-events-none opacity-20"
+          style={{
+            backgroundImage: 'linear-gradient(to right, #374151 1px, transparent 1px), linear-gradient(to bottom, #374151 1px, transparent 1px)',
+            backgroundSize: '40px 40px'
+          }}
+        />
+      )}
+
+      {/* Selection highlight */}
+      {selectedPartId && status === 'editing' && (
+        <>
+          {placedParts.filter(p => p.id === selectedPartId).map(part => (
+            <div
+              key={`selection-${part.id}`}
+              className="absolute border-2 border-yellow-400 rounded-lg pointer-events-none animate-pulse"
+              style={{
+                left: part.x - part.partDef.width / 2 - 4,
+                top: part.y - part.partDef.height / 2 - 4,
+                width: part.partDef.width + 8,
+                height: part.partDef.height + 8,
+                transform: `rotate(${part.angle}deg)`
+              }}
+            />
+          ))}
+        </>
+      )}
+
+      {/* Part labels/icons overlay */}
+      {placedParts.map(part => (
+        <div
+          key={`icon-${part.id}`}
+          className={cn(
+            "absolute flex items-center justify-center text-2xl pointer-events-none",
+            part.isLocked && "opacity-70"
+          )}
+          style={{
+            left: part.x,
+            top: part.y,
+            transform: `translate(-50%, -50%) rotate(${part.angle}deg)`,
+            width: part.partDef.width,
+            height: part.partDef.height
+          }}
+        >
+          <span className="drop-shadow-md">{part.partDef.icon}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
