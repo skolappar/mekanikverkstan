@@ -6,6 +6,7 @@ interface PartVisualProps {
   isSelected?: boolean;
   scale?: number;
   isRunning?: boolean;
+  velocity?: { x: number; y: number };
 }
 
 // Helper functions for color manipulation
@@ -47,9 +48,29 @@ const darken = (hex: string, amount: number = 20) => {
   return hslToString(h, s, Math.max(0, l - amount));
 };
 
-export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale = 1, isRunning = false }) => {
+export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale = 1, isRunning = false, velocity = { x: 0, y: 0 } }) => {
   const { partDef, x, y, angle } = part;
   const color = partDef.color;
+  
+  // Calculate speed for motion effects
+  const speed = Math.sqrt(velocity.x * velocity.x + velocity.y * velocity.y);
+  const isMovingFast = speed > 2;
+  const motionBlur = isRunning && isMovingFast ? Math.min(speed * 0.3, 4) : 0;
+  const motionAngle = Math.atan2(velocity.y, velocity.x) * (180 / Math.PI);
+  
+  // Trail effect based on velocity direction
+  const getTrailStyle = (): React.CSSProperties => {
+    if (!isRunning || speed < 3) return {};
+    const trailLength = Math.min(speed * 2, 30);
+    const trailOpacity = Math.min(speed * 0.05, 0.4);
+    return {
+      boxShadow: `
+        ${-velocity.x * 0.5}px ${-velocity.y * 0.5}px ${trailLength * 0.3}px rgba(255,255,255,${trailOpacity * 0.5}),
+        ${-velocity.x * 1}px ${-velocity.y * 1}px ${trailLength * 0.5}px rgba(255,255,255,${trailOpacity * 0.3}),
+        ${-velocity.x * 1.5}px ${-velocity.y * 1.5}px ${trailLength}px rgba(255,255,255,${trailOpacity * 0.15})
+      `,
+    };
+  };
   
   // Common wrapper style
   const getWrapperStyle = (width: number, height: number): React.CSSProperties => ({
@@ -62,6 +83,9 @@ export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale 
     transformOrigin: 'center center',
     pointerEvents: 'none',
     zIndex: isSelected ? 100 : 10,
+    filter: motionBlur > 0 ? `blur(${motionBlur}px)` : undefined,
+    transition: isRunning ? 'none' : 'all 0.1s ease-out',
+    ...getTrailStyle(),
   });
 
   // Selection glow effect

@@ -48,8 +48,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const [scale, setScale] = useState(1);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   
-  // Live physics positions for simulation rendering
-  const [livePositions, setLivePositions] = useState<Map<string, { x: number; y: number; angle: number }>>(new Map());
+  // Live physics positions and velocities for simulation rendering
+  const [livePositions, setLivePositions] = useState<Map<string, { x: number; y: number; angle: number; vx: number; vy: number }>>(new Map());
   const touchStateRef = useRef<{
     initialDistance: number;
     initialScale: number;
@@ -254,7 +254,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
   }, [simulationSpeed]);
 
-  // Live position synchronization during simulation
+  // Live position and velocity synchronization during simulation
   useEffect(() => {
     if (status !== 'running' && status !== 'paused') {
       setLivePositions(new Map());
@@ -264,13 +264,15 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     let animationId: number;
     
     const updatePositions = () => {
-      const newPositions = new Map<string, { x: number; y: number; angle: number }>();
+      const newPositions = new Map<string, { x: number; y: number; angle: number; vx: number; vy: number }>();
       
       bodiesMapRef.current.forEach((body, id) => {
         newPositions.set(id, {
           x: body.position.x,
           y: body.position.y,
-          angle: body.angle * (180 / Math.PI)
+          angle: body.angle * (180 / Math.PI),
+          vx: body.velocity.x,
+          vy: body.velocity.y
         });
       });
       
@@ -770,6 +772,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           ? { ...part, x: livePos.x, y: livePos.y, angle: livePos.angle }
           : part;
         
+        // Get velocity for motion effects
+        const velocity = livePos ? { x: livePos.vx, y: livePos.vy } : { x: 0, y: 0 };
+        
         return (
           <PartVisual
             key={`visual-${part.id}`}
@@ -777,6 +782,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             isSelected={selectedPartId === part.id}
             scale={1}
             isRunning={status === 'running'}
+            velocity={velocity}
           />
         );
       })}
