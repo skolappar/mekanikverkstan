@@ -47,6 +47,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   // Touch gesture state for pinch-to-zoom and two-finger pan
   const [scale, setScale] = useState(1);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
+  
+  // Live physics positions for simulation rendering
+  const [livePositions, setLivePositions] = useState<Map<string, { x: number; y: number; angle: number }>>(new Map());
   const touchStateRef = useRef<{
     initialDistance: number;
     initialScale: number;
@@ -250,6 +253,47 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       engineRef.current.timing.timeScale = simulationSpeed;
     }
   }, [simulationSpeed]);
+
+  // Live position synchronization during simulation
+  useEffect(() => {
+    if (status !== 'running' && status !== 'paused') {
+      setLivePositions(new Map());
+      return;
+    }
+
+    let animationId: number;
+    
+    const updatePositions = () => {
+      const newPositions = new Map<string, { x: number; y: number; angle: number }>();
+      
+      bodiesMapRef.current.forEach((body, id) => {
+        newPositions.set(id, {
+          x: body.position.x,
+          y: body.position.y,
+          angle: body.angle * (180 / Math.PI)
+        });
+      });
+      
+      setLivePositions(newPositions);
+      
+      if (status === 'running') {
+        animationId = requestAnimationFrame(updatePositions);
+      }
+    };
+    
+    // Initial sync
+    updatePositions();
+    
+    if (status === 'running') {
+      animationId = requestAnimationFrame(updatePositions);
+    }
+    
+    return () => {
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+      }
+    };
+  }, [status]);
 
   // Apply special behaviors during simulation
   useEffect(() => {
@@ -716,16 +760,26 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </>
       )}
 
-      {/* Stunning part visuals overlay */}
-      {placedParts.map(part => (
-        <PartVisual
-          key={`visual-${part.id}`}
-          part={part}
-          isSelected={selectedPartId === part.id}
-          scale={1}
-          isRunning={status === 'running'}
-        />
-      ))}
+      {/* Stunning part visuals overlay - use live positions during simulation */}
+      {placedParts.map(part => {
+        const livePos = livePositions.get(part.id);
+        const isSimulating = status === 'running' || status === 'paused';
+        
+        // Use live physics positions during simulation, otherwise use placedParts
+        const displayPart = isSimulating && livePos
+          ? { ...part, x: livePos.x, y: livePos.y, angle: livePos.angle }
+          : part;
+        
+        return (
+          <PartVisual
+            key={`visual-${part.id}`}
+            part={displayPart}
+            isSelected={selectedPartId === part.id}
+            scale={1}
+            isRunning={status === 'running'}
+          />
+        );
+      })}
     </div>
     </div>
   );
