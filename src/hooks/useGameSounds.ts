@@ -1,6 +1,6 @@
 import { useCallback, useRef, useEffect } from 'react';
 
-type SoundType = 'bounce' | 'collision' | 'drop' | 'victory' | 'click' | 'whoosh' | 'pop';
+type SoundType = 'bounce' | 'collision' | 'drop' | 'victory' | 'click' | 'whoosh' | 'pop' | 'firework' | 'fireworkBurst' | 'confetti';
 
 export function useGameSounds(enabled: boolean = true) {
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -116,6 +116,31 @@ export function useGameSounds(enabled: boolean = true) {
         // Balloon pop
         playNoise(0.08, 0.25);
         playTone(1000, 0.05, 'square', 0.15);
+        break;
+
+      case 'firework':
+        // Ascending whistle sound
+        playTone(400, 0.3, 'sine', 0.08);
+        setTimeout(() => playTone(800, 0.2, 'sine', 0.06), 100);
+        setTimeout(() => playTone(1200, 0.15, 'sine', 0.04), 200);
+        break;
+
+      case 'fireworkBurst':
+        // Explosion burst with crackle
+        playNoise(0.15, 0.2);
+        playTone(200, 0.1, 'sawtooth', 0.15);
+        setTimeout(() => playNoise(0.1, 0.1), 50);
+        setTimeout(() => playTone(150, 0.08, 'triangle', 0.1), 80);
+        // Sparkle aftermath
+        setTimeout(() => playTone(1500, 0.05, 'sine', 0.05), 120);
+        setTimeout(() => playTone(1800, 0.04, 'sine', 0.04), 160);
+        setTimeout(() => playTone(2000, 0.03, 'sine', 0.03), 200);
+        break;
+
+      case 'confetti':
+        // Soft shimmer/rustle
+        playTone(2500, 0.08, 'sine', 0.02);
+        playTone(3000, 0.06, 'sine', 0.015);
         break;
     }
   }, [enabled, playTone, playNoise]);

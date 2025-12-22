@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useCallback } from 'react';
+import { useGameSounds } from '@/hooks/useGameSounds';
 
 interface Particle {
   x: number;
@@ -46,7 +47,8 @@ export const CelebrationEffects: React.FC<CelebrationEffectsProps> = ({ active, 
   const fireworksRef = useRef<Firework[]>([]);
   const animationRef = useRef<number>();
   const lastSpawnRef = useRef(0);
-
+  const lastConfettiSoundRef = useRef(0);
+  const { playSound } = useGameSounds(true);
   const spawnConfetti = useCallback((count: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -77,6 +79,8 @@ export const CelebrationEffects: React.FC<CelebrationEffectsProps> = ({ active, 
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    playSound('firework');
+
     fireworksRef.current.push({
       x: 50 + Math.random() * (canvas.width - 100),
       y: canvas.height,
@@ -86,9 +90,11 @@ export const CelebrationEffects: React.FC<CelebrationEffectsProps> = ({ active, 
       exploded: false,
       trail: []
     });
-  }, []);
+  }, [playSound]);
 
   const explodeFirework = useCallback((firework: Firework) => {
+    playSound('fireworkBurst');
+    
     const particleCount = 50 + Math.floor(Math.random() * 30);
     
     for (let i = 0; i < particleCount; i++) {
@@ -131,7 +137,7 @@ export const CelebrationEffects: React.FC<CelebrationEffectsProps> = ({ active, 
         shape: 'star'
       });
     }
-  }, []);
+  }, [playSound]);
 
   const drawStar = useCallback((ctx: CanvasRenderingContext2D, x: number, y: number, size: number, rotation: number) => {
     ctx.save();
@@ -165,6 +171,12 @@ export const CelebrationEffects: React.FC<CelebrationEffectsProps> = ({ active, 
     if (now - lastSpawnRef.current > 100) {
       spawnConfetti(3);
       lastSpawnRef.current = now;
+    }
+
+    // Play confetti sound occasionally (every 500ms)
+    if (now - lastConfettiSoundRef.current > 500) {
+      playSound('confetti');
+      lastConfettiSoundRef.current = now;
     }
 
     // Spawn fireworks occasionally (more for higher stars)
@@ -252,7 +264,7 @@ export const CelebrationEffects: React.FC<CelebrationEffectsProps> = ({ active, 
     });
 
     animationRef.current = requestAnimationFrame(animate);
-  }, [spawnConfetti, spawnFirework, explodeFirework, drawStar, stars]);
+  }, [spawnConfetti, spawnFirework, explodeFirework, drawStar, stars, playSound]);
 
   useEffect(() => {
     if (!active) {
