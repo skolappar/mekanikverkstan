@@ -104,15 +104,16 @@ export const PartsLibrary: React.FC<PartsLibraryProps> = ({
                     onDragStart={(e) => handleDragStart(e, part)}
                     onClick={() => !isDisabled && onSelectPart(part)}
                     className={cn(
-                      "flex-shrink-0 w-20 p-2 rounded-lg border-2 cursor-grab active:cursor-grabbing",
-                      "flex flex-col items-center gap-1 transition-all",
-                      "hover:scale-105",
+                      "part-card flex-shrink-0 w-20 p-2 rounded-lg border-2 cursor-grab active:cursor-grabbing",
+                      "flex flex-col items-center gap-1",
                       isDisabled
                         ? "opacity-40 cursor-not-allowed bg-muted/50 border-border"
                         : "bg-secondary/50 border-border hover:border-primary hover:bg-secondary"
                     )}
                   >
-                    <PartThumbnail part={part} size={36} />
+                    <div className="part-thumbnail">
+                      <PartThumbnail part={part} size={36} />
+                    </div>
                     <span className="text-[10px] font-medium text-center leading-tight text-foreground/80 truncate w-full">
                       {part.name}
                     </span>
