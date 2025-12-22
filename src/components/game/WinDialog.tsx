@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { Star, Home, RotateCcw, ChevronRight } from 'lucide-react';
-
+import { CelebrationEffects } from './CelebrationEffects';
 interface WinDialogProps {
   level: Level;
   stars: number;
@@ -26,8 +26,10 @@ export const WinDialog: React.FC<WinDialogProps> = ({
   onGoToMenu
 }) => {
   return (
-    <Dialog open={open}>
-      <DialogContent className="max-w-md text-center [&>button]:hidden">
+    <>
+      <CelebrationEffects active={open} stars={stars} />
+      <Dialog open={open}>
+        <DialogContent className="max-w-md text-center [&>button]:hidden">
         {/* Celebration Header */}
         <div className="py-6">
           <div className="text-6xl mb-4 animate-bounce">🎉</div>
@@ -114,7 +116,8 @@ export const WinDialog: React.FC<WinDialogProps> = ({
             </Button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
