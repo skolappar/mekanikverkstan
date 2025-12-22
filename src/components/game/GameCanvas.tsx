@@ -407,21 +407,16 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [status, selectedPartId, placedParts, onRemovePart, onUpdatePart, onSelectPart]);
 
-  // Convert screen coordinates to canvas coordinates (compensate for scale/pan)
+  // Convert screen coordinates to canvas coordinates - simple since container has no transform
   const screenToCanvas = useCallback((clientX: number, clientY: number) => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return { x: 0, y: 0 };
     
-    // Get position relative to container center
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    
-    // Remove scale and pan transforms
-    const x = (clientX - centerX) / scale - panOffset.x / scale + width / 2;
-    const y = (clientY - centerY) / scale - panOffset.y / scale + height / 2;
-    
-    return { x, y };
-  }, [scale, panOffset, width, height]);
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }, []);
 
   // Handle mouse/touch interactions
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
@@ -653,9 +648,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         )}
         style={{ 
           width, 
-          height,
-          transform: `scale(${scale}) translate(${panOffset.x / scale}px, ${panOffset.y / scale}px)`,
-          transformOrigin: 'center center'
+          height
         }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMoveAll}
