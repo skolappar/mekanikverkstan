@@ -4,6 +4,15 @@ import { PlacedPart, GameStatus } from '@/hooks/useGameState';
 import { PartDefinition } from '@/lib/parts';
 import { cn } from '@/lib/utils';
 import { PartVisual } from './PartVisual';
+import { CollisionParticles } from './CollisionParticles';
+
+interface CollisionEvent {
+  x: number;
+  y: number;
+  velocity: number;
+  timestamp: number;
+}
+
 interface GameCanvasProps {
   width: number;
   height: number;
@@ -50,6 +59,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   
   // Live physics positions and velocities for simulation rendering
   const [livePositions, setLivePositions] = useState<Map<string, { x: number; y: number; angle: number; vx: number; vy: number }>>(new Map());
+  
+  // Collision events for particle effects
+  const [collisionEvents, setCollisionEvents] = useState<CollisionEvent[]>([]);
   const touchStateRef = useRef<{
     initialDistance: number;
     initialScale: number;
@@ -109,7 +121,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     ];
     Matter.Composite.add(engine.world, walls);
 
-    // Collision detection for buckets and sounds
+    // Collision detection for buckets, sounds, and particles
     Matter.Events.on(engine, 'collisionStart', (event) => {
       event.pairs.forEach(pair => {
         const isBucketA = pair.bodyA.label?.startsWith('bucket-');
@@ -122,13 +134,29 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           }
         }
 
-        // Calculate collision velocity for sound
+        // Calculate collision velocity for sound and particles
+        const relativeVelocity = Math.sqrt(
+          Math.pow(pair.bodyA.velocity.x - pair.bodyB.velocity.x, 2) +
+          Math.pow(pair.bodyA.velocity.y - pair.bodyB.velocity.y, 2)
+        );
+        
         if (onCollision) {
-          const relativeVelocity = Math.sqrt(
-            Math.pow(pair.bodyA.velocity.x - pair.bodyB.velocity.x, 2) +
-            Math.pow(pair.bodyA.velocity.y - pair.bodyB.velocity.y, 2)
-          );
           onCollision(relativeVelocity);
+        }
+        
+        // Spawn particles for significant collisions
+        if (relativeVelocity > 2) {
+          const collisionPoint = pair.collision?.supports?.[0] || {
+            x: (pair.bodyA.position.x + pair.bodyB.position.x) / 2,
+            y: (pair.bodyA.position.y + pair.bodyB.position.y) / 2
+          };
+          
+          setCollisionEvents(prev => [...prev.slice(-20), {
+            x: collisionPoint.x,
+            y: collisionPoint.y,
+            velocity: relativeVelocity,
+            timestamp: Date.now()
+          }]);
         }
       });
     });
@@ -779,6 +807,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           />
         );
       })}
+      
+      {/* Collision particle effects */}
+      <CollisionParticles
+        collisions={collisionEvents}
+        width={width}
+        height={height}
+      />
     </div>
     </div>
   );

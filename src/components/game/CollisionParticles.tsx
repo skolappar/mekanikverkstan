@@ -1,0 +1,244 @@
+import React, { useEffect, useState, useCallback } from 'react';
+
+interface Particle {
+  id: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  opacity: number;
+  life: number;
+  maxLife: number;
+  type: 'spark' | 'dust' | 'ring';
+  rotation: number;
+  rotationSpeed: number;
+}
+
+interface CollisionEvent {
+  x: number;
+  y: number;
+  velocity: number;
+  timestamp: number;
+}
+
+interface CollisionParticlesProps {
+  collisions: CollisionEvent[];
+  width: number;
+  height: number;
+}
+
+export const CollisionParticles: React.FC<CollisionParticlesProps> = ({
+  collisions,
+  width,
+  height
+}) => {
+  const [particles, setParticles] = useState<Particle[]>([]);
+  const [rings, setRings] = useState<{ id: string; x: number; y: number; size: number; opacity: number; maxSize: number }[]>([]);
+
+  // Spawn particles on collision
+  const spawnParticles = useCallback((x: number, y: number, velocity: number) => {
+    const intensity = Math.min(velocity / 5, 1);
+    const particleCount = Math.floor(8 + intensity * 12);
+    
+    const newParticles: Particle[] = [];
+    
+    // Sparks - bright, fast-moving
+    for (let i = 0; i < particleCount * 0.4; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = (2 + Math.random() * 4) * intensity;
+      newParticles.push({
+        id: `spark-${Date.now()}-${i}`,
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2,
+        size: 2 + Math.random() * 3,
+        color: ['#fbbf24', '#f59e0b', '#ef4444', '#ffffff'][Math.floor(Math.random() * 4)],
+        opacity: 1,
+        life: 1,
+        maxLife: 0.3 + Math.random() * 0.3,
+        type: 'spark',
+        rotation: Math.random() * 360,
+        rotationSpeed: (Math.random() - 0.5) * 20
+      });
+    }
+    
+    // Dust clouds - slower, larger, more transparent
+    for (let i = 0; i < particleCount * 0.4; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = (0.5 + Math.random() * 2) * intensity;
+      newParticles.push({
+        id: `dust-${Date.now()}-${i}`,
+        x: x + (Math.random() - 0.5) * 20,
+        y: y + (Math.random() - 0.5) * 10,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1,
+        size: 8 + Math.random() * 12,
+        color: ['#94a3b8', '#64748b', '#cbd5e1', '#e2e8f0'][Math.floor(Math.random() * 4)],
+        opacity: 0.4 + Math.random() * 0.3,
+        life: 1,
+        maxLife: 0.5 + Math.random() * 0.5,
+        type: 'dust',
+        rotation: Math.random() * 360,
+        rotationSpeed: (Math.random() - 0.5) * 5
+      });
+    }
+    
+    // Impact stars
+    for (let i = 0; i < particleCount * 0.2; i++) {
+      const angle = (i / (particleCount * 0.2)) * Math.PI * 2;
+      const speed = (3 + Math.random() * 2) * intensity;
+      newParticles.push({
+        id: `star-${Date.now()}-${i}`,
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 4 + Math.random() * 4,
+        color: '#fef3c7',
+        opacity: 1,
+        life: 1,
+        maxLife: 0.2 + Math.random() * 0.2,
+        type: 'spark',
+        rotation: Math.random() * 360,
+        rotationSpeed: 0
+      });
+    }
+    
+    setParticles(prev => [...prev, ...newParticles]);
+    
+    // Add impact ring for larger collisions
+    if (velocity > 3) {
+      const ringId = `ring-${Date.now()}`;
+      setRings(prev => [...prev, {
+        id: ringId,
+        x,
+        y,
+        size: 10,
+        opacity: 0.8,
+        maxSize: 60 + intensity * 40
+      }]);
+    }
+  }, []);
+
+  // Handle new collisions
+  useEffect(() => {
+    if (collisions.length === 0) return;
+    
+    const latestCollision = collisions[collisions.length - 1];
+    spawnParticles(latestCollision.x, latestCollision.y, latestCollision.velocity);
+  }, [collisions, spawnParticles]);
+
+  // Animate particles
+  useEffect(() => {
+    if (particles.length === 0 && rings.length === 0) return;
+    
+    let animationId: number;
+    let lastTime = performance.now();
+    
+    const animate = (currentTime: number) => {
+      const deltaTime = (currentTime - lastTime) / 1000;
+      lastTime = currentTime;
+      
+      // Update particles
+      setParticles(prev => {
+        const updated = prev
+          .map(p => ({
+            ...p,
+            x: p.x + p.vx,
+            y: p.y + p.vy,
+            vy: p.vy + 0.15, // Gravity
+            vx: p.vx * 0.98, // Air resistance
+            life: p.life - deltaTime / p.maxLife,
+            opacity: p.type === 'dust' 
+              ? p.opacity * 0.97 
+              : Math.max(0, p.life),
+            rotation: p.rotation + p.rotationSpeed,
+            size: p.type === 'dust' 
+              ? p.size * 1.02 
+              : p.size * 0.98
+          }))
+          .filter(p => p.life > 0 && p.opacity > 0.01);
+        
+        return updated;
+      });
+      
+      // Update rings
+      setRings(prev => {
+        const updated = prev
+          .map(r => ({
+            ...r,
+            size: r.size + 4,
+            opacity: r.opacity * 0.9
+          }))
+          .filter(r => r.opacity > 0.05 && r.size < r.maxSize);
+        
+        return updated;
+      });
+      
+      if (particles.length > 0 || rings.length > 0) {
+        animationId = requestAnimationFrame(animate);
+      }
+    };
+    
+    animationId = requestAnimationFrame(animate);
+    
+    return () => {
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+      }
+    };
+  }, [particles.length, rings.length]);
+
+  return (
+    <div 
+      className="absolute inset-0 pointer-events-none overflow-hidden"
+      style={{ width, height }}
+    >
+      {/* Impact rings */}
+      {rings.map(ring => (
+        <div
+          key={ring.id}
+          className="absolute rounded-full"
+          style={{
+            left: ring.x,
+            top: ring.y,
+            width: ring.size,
+            height: ring.size,
+            transform: 'translate(-50%, -50%)',
+            border: `2px solid rgba(251, 191, 36, ${ring.opacity})`,
+            boxShadow: `0 0 ${ring.size / 4}px rgba(251, 191, 36, ${ring.opacity * 0.5})`,
+            background: `radial-gradient(circle, rgba(251, 191, 36, ${ring.opacity * 0.1}) 0%, transparent 70%)`
+          }}
+        />
+      ))}
+      
+      {/* Particles */}
+      {particles.map(particle => (
+        <div
+          key={particle.id}
+          className="absolute"
+          style={{
+            left: particle.x,
+            top: particle.y,
+            width: particle.size,
+            height: particle.size,
+            transform: `translate(-50%, -50%) rotate(${particle.rotation}deg)`,
+            opacity: particle.opacity,
+            ...(particle.type === 'spark' ? {
+              background: particle.color,
+              borderRadius: '50%',
+              boxShadow: `0 0 ${particle.size * 2}px ${particle.color}`
+            } : particle.type === 'dust' ? {
+              background: `radial-gradient(circle, ${particle.color} 0%, transparent 70%)`,
+              borderRadius: '50%',
+              filter: 'blur(2px)'
+            } : {})
+          }}
+        />
+      ))}
+    </div>
+  );
+};
