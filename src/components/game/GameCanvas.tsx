@@ -11,6 +11,8 @@ interface CollisionEvent {
   y: number;
   velocity: number;
   timestamp: number;
+  isExplosion?: boolean;
+  explosionType?: 'dynamite' | 'rocket';
 }
 
 interface GameCanvasProps {
@@ -62,6 +64,39 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   
   // Collision events for particle effects
   const [collisionEvents, setCollisionEvents] = useState<CollisionEvent[]>([]);
+  
+  // Screen shake effect
+  const [screenShake, setScreenShake] = useState({ x: 0, y: 0 });
+  const shakeTimeoutRef = useRef<number | null>(null);
+  
+  // Handle screen shake
+  const handleScreenShake = useCallback((intensity: number) => {
+    let shakeCount = 0;
+    const maxShakes = 8;
+    
+    const shake = () => {
+      if (shakeCount >= maxShakes) {
+        setScreenShake({ x: 0, y: 0 });
+        return;
+      }
+      
+      const decay = 1 - (shakeCount / maxShakes);
+      const currentIntensity = intensity * decay;
+      
+      setScreenShake({
+        x: (Math.random() - 0.5) * currentIntensity * 2,
+        y: (Math.random() - 0.5) * currentIntensity * 2
+      });
+      
+      shakeCount++;
+      shakeTimeoutRef.current = window.setTimeout(shake, 50);
+    };
+    
+    if (shakeTimeoutRef.current) {
+      clearTimeout(shakeTimeoutRef.current);
+    }
+    shake();
+  }, []);
   const touchStateRef = useRef<{
     initialDistance: number;
     initialScale: number;
@@ -121,7 +156,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     ];
     Matter.Composite.add(engine.world, walls);
 
-    // Collision detection for buckets, sounds, and particles
+    // Collision detection for buckets, sounds, particles, and explosions
     Matter.Events.on(engine, 'collisionStart', (event) => {
       event.pairs.forEach(pair => {
         const isBucketA = pair.bodyA.label?.startsWith('bucket-');
@@ -144,13 +179,38 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           onCollision(relativeVelocity);
         }
         
-        // Spawn particles for significant collisions
-        if (relativeVelocity > 2) {
-          const collisionPoint = pair.collision?.supports?.[0] || {
-            x: (pair.bodyA.position.x + pair.bodyB.position.x) / 2,
-            y: (pair.bodyA.position.y + pair.bodyB.position.y) / 2
-          };
+        // Check for explosive parts (dynamite or rocket)
+        const checkExplosive = (body: Matter.Body): { isExplosive: boolean; type: 'dynamite' | 'rocket' | null } => {
+          const partId = body.label?.replace('bucket-', '');
+          const part = placedParts.find(p => p.id === partId);
+          if (part?.partDef.id === 'dynamite') return { isExplosive: true, type: 'dynamite' };
+          if (part?.partDef.id === 'rocket') return { isExplosive: true, type: 'rocket' };
+          return { isExplosive: false, type: null };
+        };
+        
+        const explosiveA = checkExplosive(pair.bodyA);
+        const explosiveB = checkExplosive(pair.bodyB);
+        
+        const collisionPoint = pair.collision?.supports?.[0] || {
+          x: (pair.bodyA.position.x + pair.bodyB.position.x) / 2,
+          y: (pair.bodyA.position.y + pair.bodyB.position.y) / 2
+        };
+        
+        // Trigger explosion for dynamite or rocket collisions (with sufficient velocity)
+        if ((explosiveA.isExplosive || explosiveB.isExplosive) && relativeVelocity > 3) {
+          const explosionType = explosiveA.type || explosiveB.type;
           
+          setCollisionEvents(prev => [...prev.slice(-20), {
+            x: collisionPoint.x,
+            y: collisionPoint.y,
+            velocity: relativeVelocity,
+            timestamp: Date.now(),
+            isExplosion: true,
+            explosionType: explosionType!
+          }]);
+        }
+        // Regular collision particles
+        else if (relativeVelocity > 2) {
           setCollisionEvents(prev => [...prev.slice(-20), {
             x: collisionPoint.x,
             y: collisionPoint.y,
@@ -671,12 +731,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         className={cn(
           "relative rounded-xl overflow-hidden shadow-2xl",
           "bg-gradient-to-b from-sky-200 via-sky-100 to-green-200",
-          "select-none",
+          "select-none transition-transform",
           status === 'editing' ? 'cursor-crosshair' : 'cursor-default'
         )}
         style={{ 
           width, 
-          height
+          height,
+          transform: `translate(${screenShake.x}px, ${screenShake.y}px)`
         }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMoveAll}
@@ -813,6 +874,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         collisions={collisionEvents}
         width={width}
         height={height}
+        onScreenShake={handleScreenShake}
       />
     </div>
     </div>
