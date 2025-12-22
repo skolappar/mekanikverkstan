@@ -4,14 +4,14 @@ import { useGameSounds } from '@/hooks/useGameSounds';
 import { MainMenu } from '@/components/game/MainMenu';
 import { GameCanvas } from '@/components/game/GameCanvas';
 import { PartsLibrary } from '@/components/game/PartsLibrary';
-import { GameControls } from '@/components/game/GameControls';
-import { GameHeader } from '@/components/game/GameHeader';
+import { GameToolbar } from '@/components/game/GameToolbar';
 import { TutorialOverlay } from '@/components/game/TutorialOverlay';
 import { HintsDialog } from '@/components/game/HintsDialog';
 import { WinDialog } from '@/components/game/WinDialog';
 import { PartDefinition, getPartById } from '@/lib/parts';
 import { getLevelById } from '@/lib/levels';
 import { toast } from 'sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 const Index = () => {
   const gameState = useGameState();
@@ -22,11 +22,25 @@ const Index = () => {
   const [partsCollapsed, setPartsCollapsed] = useState(false);
   const [caughtParts, setCaughtParts] = useState<Set<string>>(new Set());
 
-  // Get canvas dimensions based on screen size
+  // Get canvas dimensions - now centered
   const getCanvasDimensions = () => {
-    const maxWidth = Math.min(window.innerWidth - (partsCollapsed ? 80 : 320), 900);
-    const maxHeight = Math.min(window.innerHeight - 200, 600);
-    return { width: Math.max(600, maxWidth), height: Math.max(400, maxHeight) };
+    const toolbarHeight = 56;
+    const partsHeight = partsCollapsed ? 48 : 140;
+    const padding = 32;
+    
+    const availableWidth = window.innerWidth - padding * 2;
+    const availableHeight = window.innerHeight - toolbarHeight - partsHeight - padding;
+    
+    const aspectRatio = 4 / 3;
+    let width = Math.min(availableWidth, 1100);
+    let height = width / aspectRatio;
+    
+    if (height > availableHeight) {
+      height = availableHeight;
+      width = height * aspectRatio;
+    }
+    
+    return { width: Math.max(600, Math.floor(width)), height: Math.max(400, Math.floor(height)) };
   };
 
   const [canvasSize, setCanvasSize] = useState(getCanvasDimensions());
@@ -67,7 +81,6 @@ const Index = () => {
     setCaughtParts(prev => {
       const newCaughtParts = new Set(prev).add(partId);
       
-      // Check win condition with updated count
       if (gameState.currentLevel) {
         const catchObjectives = gameState.currentLevel.objectives.filter(o => o.type === 'catch');
         if (catchObjectives.length > 0) {
@@ -133,92 +146,107 @@ const Index = () => {
     );
   }
 
-  // Game view
+  // Game view with industrial styling
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 p-4">
-      <div className="max-w-7xl mx-auto space-y-4">
-        {/* Header */}
-        <GameHeader
-          mode={gameState.mode}
-          currentLevel={gameState.currentLevel}
-          savedContraptions={gameState.savedContraptions}
-          onGoToMenu={gameState.goToMenu}
-          onSaveContraption={gameState.saveContraption}
-          onLoadContraption={gameState.loadContraption}
-          onDeleteContraption={gameState.deleteContraption}
-          onShare={gameState.shareContraption}
-          onShowHints={() => setShowHints(true)}
+    <TooltipProvider>
+      <div className="min-h-screen bg-background flex flex-col">
+        {/* Compact Toolbar */}
+        <GameToolbar
+          mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
+          levelNumber={gameState.currentLevel?.id}
+          levelName={gameState.currentLevel?.name}
+          stars={gameState.progress.levelsCompleted[gameState.currentLevel?.id || 0] || 0}
+          maxStars={3}
+          status={gameState.status}
+          simulationSpeed={gameState.simulationSpeed}
+          isEditing={gameState.status === 'idle'}
+          canClear={gameState.placedParts.some(p => !p.isLocked)}
+          isSoundEnabled={gameState.soundEnabled}
+          isMusicEnabled={gameState.musicEnabled}
+          onBack={gameState.goToMenu}
+          onPlay={() => { setCaughtParts(new Set()); gameState.startSimulation(); }}
+          onPause={gameState.pauseSimulation}
+          onResume={gameState.resumeSimulation}
+          onReset={() => { setCaughtParts(new Set()); gameState.stopSimulation(); }}
+          onClear={gameState.clearParts}
+          onSpeedChange={gameState.setSimulationSpeed}
+          onToggleSound={() => gameState.setSoundEnabled(!gameState.soundEnabled)}
+          onToggleMusic={() => gameState.setMusicEnabled(!gameState.musicEnabled)}
+          onShowHints={gameState.currentLevel?.hints ? () => setShowHints(true) : undefined}
         />
 
-        {/* Main Game Area */}
-        <div className="flex gap-4">
-          {/* Parts Library */}
-          <PartsLibrary
-            availableParts={gameState.currentLevel?.availableParts}
-            partLimits={gameState.currentLevel?.partLimits}
-            usedParts={usedParts}
-            onSelectPart={(part) => handleDropPart(part, canvasSize.width / 2, canvasSize.height / 2)}
-            isCollapsed={partsCollapsed}
-            onToggleCollapse={() => setPartsCollapsed(!partsCollapsed)}
-          />
-
-          {/* Canvas and Controls */}
-          <div className="flex-1 space-y-4">
-            <GameCanvas
-              width={canvasSize.width}
-              height={canvasSize.height}
-              placedParts={gameState.placedParts}
-              selectedPartId={gameState.selectedPartId}
-              status={gameState.status}
-              simulationSpeed={gameState.simulationSpeed}
-              onSelectPart={gameState.setSelectedPartId}
-              onUpdatePart={gameState.updatePart}
-              onRemovePart={gameState.removePart}
-              onDropPart={handleDropPart}
-              onBucketCatch={handleBucketCatch}
-              onCollision={handleCollision}
-            />
-
-            <GameControls
-              status={gameState.status}
-              simulationSpeed={gameState.simulationSpeed}
-              soundEnabled={gameState.soundEnabled}
-              musicEnabled={gameState.musicEnabled}
-              canClear={gameState.placedParts.some(p => !p.isLocked)}
-              onPlay={() => { setCaughtParts(new Set()); gameState.startSimulation(); }}
-              onPause={gameState.pauseSimulation}
-              onResume={gameState.resumeSimulation}
-              onReset={() => { setCaughtParts(new Set()); gameState.stopSimulation(); }}
-              onClear={gameState.clearParts}
-              onSpeedChange={gameState.setSimulationSpeed}
-              onToggleSound={() => gameState.setSoundEnabled(!gameState.soundEnabled)}
-              onToggleMusic={() => gameState.setMusicEnabled(!gameState.musicEnabled)}
-            />
+        {/* Centered Game Canvas with metal frame */}
+        <main className="flex-1 flex items-center justify-center p-4 pb-36">
+          <div className="relative">
+            {/* Outer metal frame */}
+            <div className="absolute -inset-3 metal-frame rounded-lg" />
+            
+            {/* Screws in corners */}
+            <div className="absolute -top-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10" />
+            <div className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10" />
+            <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10" />
+            <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10" />
+            
+            {/* Inner game area with blueprint grid */}
+            <div 
+              className="relative blueprint-grid rounded overflow-hidden"
+              style={{ 
+                width: canvasSize.width, 
+                height: canvasSize.height,
+                backgroundColor: 'hsl(var(--game-surface))',
+                boxShadow: 'inset 0 0 40px rgba(0,0,0,0.6)'
+              }}
+            >
+              <GameCanvas
+                width={canvasSize.width}
+                height={canvasSize.height}
+                placedParts={gameState.placedParts}
+                selectedPartId={gameState.selectedPartId}
+                status={gameState.status}
+                simulationSpeed={gameState.simulationSpeed}
+                onSelectPart={gameState.setSelectedPartId}
+                onUpdatePart={gameState.updatePart}
+                onRemovePart={gameState.removePart}
+                onDropPart={handleDropPart}
+                onBucketCatch={handleBucketCatch}
+                onCollision={handleCollision}
+              />
+            </div>
           </div>
-        </div>
+        </main>
+
+        {/* Bottom Parts Library */}
+        <PartsLibrary
+          availableParts={gameState.currentLevel?.availableParts}
+          partLimits={gameState.currentLevel?.partLimits}
+          usedParts={usedParts}
+          onSelectPart={(part) => handleDropPart(part, canvasSize.width / 2, canvasSize.height / 2)}
+          isCollapsed={partsCollapsed}
+          onToggleCollapse={() => setPartsCollapsed(!partsCollapsed)}
+        />
+
+        {/* Hints Dialog */}
+        {gameState.currentLevel && (
+          <HintsDialog
+            level={gameState.currentLevel}
+            open={showHints}
+            onOpenChange={setShowHints}
+          />
+        )}
+
+        {/* Win Dialog */}
+        {gameState.currentLevel && (
+          <WinDialog
+            level={gameState.currentLevel}
+            stars={earnedStars}
+            open={showWin}
+            onReplay={handleReplay}
+            onNextLevel={handleNextLevel}
+            onGoToMenu={() => { setShowWin(false); gameState.goToMenu(); }}
+          />
+        )}
       </div>
-
-      {/* Hints Dialog */}
-      {gameState.currentLevel && (
-        <HintsDialog
-          level={gameState.currentLevel}
-          open={showHints}
-          onOpenChange={setShowHints}
-        />
-      )}
-
-      {/* Win Dialog */}
-      {gameState.currentLevel && (
-        <WinDialog
-          level={gameState.currentLevel}
-          stars={earnedStars}
-          open={showWin}
-          onReplay={handleReplay}
-          onNextLevel={handleNextLevel}
-          onGoToMenu={() => { setShowWin(false); gameState.goToMenu(); }}
-        />
-      )}
-    </div>
+    </TooltipProvider>
   );
 };
 

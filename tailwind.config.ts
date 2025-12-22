@@ -57,6 +57,17 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        game: {
+          bg: "hsl(var(--game-bg))",
+          surface: "hsl(var(--game-surface))",
+          grid: "hsl(var(--game-grid))",
+          accent: "hsl(var(--game-accent))",
+          metal: "hsl(var(--game-metal))",
+          "metal-light": "hsl(var(--game-metal-light))",
+          "metal-dark": "hsl(var(--game-metal-dark))",
+          success: "hsl(var(--game-success))",
+          warning: "hsl(var(--game-warning))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -80,10 +91,19 @@ export default {
             height: "0",
           },
         },
+        "pulse-glow": {
+          "0%, 100%": {
+            boxShadow: "0 0 5px hsl(var(--game-accent) / 0.5)",
+          },
+          "50%": {
+            boxShadow: "0 0 15px hsl(var(--game-accent) / 0.8)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "pulse-glow": "pulse-glow 2s ease-in-out infinite",
       },
     },
   },
