@@ -13,7 +13,7 @@ import { toast } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Play, Pause, RotateCcw, Trash2, Lightbulb } from 'lucide-react';
+import { Play, Pause, RotateCcw, Trash2, Lightbulb, Volume2, VolumeX, Music, Music2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const Index = () => {
@@ -165,10 +165,6 @@ const Index = () => {
           levelName={gameState.currentLevel?.name}
           levelNumber={gameState.currentLevel?.id}
           mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
-          isSoundEnabled={gameState.soundEnabled}
-          isMusicEnabled={gameState.musicEnabled}
-          onToggleSound={() => gameState.setSoundEnabled(!gameState.soundEnabled)}
-          onToggleMusic={() => gameState.setMusicEnabled(!gameState.musicEnabled)}
           onBack={gameState.goToMenu}
         />
 
@@ -251,17 +247,37 @@ const Index = () => {
               </span>
             </div>
 
+            <div className="flex-1" />
+
             {/* Hints button */}
             {gameState.mode === 'puzzle' && gameState.currentLevel?.hints && (
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setShowHints(true)}
-                className="h-8 w-8 text-primary hover:text-primary hover:bg-primary/10 ml-auto"
+                className="h-8 w-8 text-primary hover:text-primary hover:bg-primary/10"
               >
                 <Lightbulb className="h-4 w-4" />
               </Button>
             )}
+
+            {/* Sound controls */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => gameState.setSoundEnabled(!gameState.soundEnabled)}
+              className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary"
+            >
+              {gameState.soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => gameState.setMusicEnabled(!gameState.musicEnabled)}
+              className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary"
+            >
+              {gameState.musicEnabled ? <Music className="h-4 w-4" /> : <Music2 className="h-4 w-4" />}
+            </Button>
           </div>
 
           {/* Game Canvas */}

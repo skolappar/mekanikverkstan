@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { PartThumbnail } from './PartThumbnail';
-import { Home, Volume2, VolumeX, Music, Music2 } from 'lucide-react';
+import { Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface PartsSidebarProps {
@@ -15,10 +15,6 @@ interface PartsSidebarProps {
   levelName?: string;
   levelNumber?: number;
   mode: 'puzzle' | 'sandbox';
-  isSoundEnabled: boolean;
-  isMusicEnabled: boolean;
-  onToggleSound: () => void;
-  onToggleMusic: () => void;
   onBack: () => void;
 }
 
@@ -30,10 +26,6 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
   levelName,
   levelNumber,
   mode,
-  isSoundEnabled,
-  isMusicEnabled,
-  onToggleSound,
-  onToggleMusic,
   onBack,
 }) => {
   const filteredParts = PARTS.filter(part => {
@@ -60,8 +52,7 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
   return (
     <div className="w-56 bg-card/95 backdrop-blur-sm border-r border-border flex flex-col h-full">
       {/* Header section */}
-      <div className="p-3 border-b border-border/50 space-y-3">
-        {/* Back button and title */}
+      <div className="p-3 border-b border-border/50">
         <div className="flex items-center gap-2">
           <Button
             onClick={onBack}
@@ -80,34 +71,6 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
               <div className="text-sm font-semibold">Sandbox Mode</div>
             )}
           </div>
-        </div>
-
-        {/* Sound controls */}
-        <div className="flex items-center gap-1">
-          <Button
-            onClick={onToggleSound}
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-          >
-            {isSoundEnabled ? (
-              <Volume2 className="w-3.5 h-3.5" />
-            ) : (
-              <VolumeX className="w-3.5 h-3.5 text-muted-foreground" />
-            )}
-          </Button>
-          <Button
-            onClick={onToggleMusic}
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-          >
-            {isMusicEnabled ? (
-              <Music className="w-3.5 h-3.5" />
-            ) : (
-              <Music2 className="w-3.5 h-3.5 text-muted-foreground" />
-            )}
-          </Button>
         </div>
       </div>
 
