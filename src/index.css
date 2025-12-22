@@ -8,89 +8,94 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 220 25% 10%;
+    --foreground: 210 40% 90%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 220 20% 14%;
+    --card-foreground: 210 40% 90%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 220 20% 14%;
+    --popover-foreground: 210 40% 90%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 45 90% 55%;
+    --primary-foreground: 220 25% 10%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 215 25% 20%;
+    --secondary-foreground: 210 40% 90%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 215 20% 18%;
+    --muted-foreground: 215 20% 55%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 200 80% 50%;
+    --accent-foreground: 220 25% 10%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 70% 50%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 215 25% 25%;
+    --input: 215 25% 20%;
+    --ring: 45 90% 55%;
 
     --radius: 0.5rem;
 
-    --sidebar-background: 0 0% 98%;
+    /* Game-specific variables */
+    --game-bg: 220 25% 12%;
+    --game-surface: 215 20% 16%;
+    --game-grid: 210 30% 22%;
+    --game-accent: 45 90% 55%;
+    --game-metal: 210 15% 45%;
+    --game-metal-light: 210 12% 60%;
+    --game-metal-dark: 210 18% 30%;
+    --game-success: 140 60% 45%;
+    --game-warning: 35 90% 55%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 220 20% 14%;
+    --sidebar-foreground: 210 40% 90%;
+    --sidebar-primary: 45 90% 55%;
+    --sidebar-primary-foreground: 220 25% 10%;
+    --sidebar-accent: 215 25% 20%;
+    --sidebar-accent-foreground: 210 40% 90%;
+    --sidebar-border: 215 25% 25%;
+    --sidebar-ring: 45 90% 55%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --background: 220 25% 10%;
+    --foreground: 210 40% 90%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 220 20% 14%;
+    --card-foreground: 210 40% 90%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 220 20% 14%;
+    --popover-foreground: 210 40% 90%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 45 90% 55%;
+    --primary-foreground: 220 25% 10%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 215 25% 20%;
+    --secondary-foreground: 210 40% 90%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 215 20% 18%;
+    --muted-foreground: 215 20% 55%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 200 80% 50%;
+    --accent-foreground: 220 25% 10%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --border: 215 25% 25%;
+    --input: 215 25% 20%;
+    --ring: 45 90% 55%;
+
+    --sidebar-background: 220 20% 14%;
+    --sidebar-foreground: 210 40% 90%;
+    --sidebar-primary: 45 90% 55%;
+    --sidebar-primary-foreground: 220 25% 10%;
+    --sidebar-accent: 215 25% 20%;
+    --sidebar-accent-foreground: 210 40% 90%;
+    --sidebar-border: 215 25% 25%;
+    --sidebar-ring: 45 90% 55%;
   }
 }
 
@@ -102,6 +107,54 @@ All colors MUST be HSL.
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Blueprint grid pattern */
+.blueprint-grid {
+  background-image: 
+    linear-gradient(hsl(var(--game-grid) / 0.3) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--game-grid) / 0.3) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Metal frame styling */
+.metal-frame {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--game-metal-light)) 0%,
+    hsl(var(--game-metal)) 50%,
+    hsl(var(--game-metal-dark)) 100%
+  );
+  box-shadow: 
+    inset 0 1px 0 hsl(var(--game-metal-light) / 0.5),
+    inset 0 -1px 0 hsl(var(--game-metal-dark) / 0.5),
+    0 4px 12px hsl(0 0% 0% / 0.4);
+}
+
+/* Screw/rivet styling */
+.screw {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 30%,
+    hsl(var(--game-metal-light)),
+    hsl(var(--game-metal-dark))
+  );
+  box-shadow: 
+    inset 0 1px 2px hsl(0 0% 100% / 0.3),
+    0 1px 2px hsl(0 0% 0% / 0.4);
+}
+
+.screw::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 1px;
+  background: hsl(var(--game-metal-dark));
 }
 
 /* Game part animations */
@@ -142,5 +195,14 @@ All colors MUST be HSL.
   50% {
     width: 18px;
     opacity: 0.8;
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 5px hsl(var(--game-accent) / 0.5);
+  }
+  50% {
+    box-shadow: 0 0 15px hsl(var(--game-accent) / 0.8);
   }
 }

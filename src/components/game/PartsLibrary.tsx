@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { PARTS, CATEGORIES, PartCategory, PartDefinition } from '@/lib/parts';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { PartThumbnail } from './PartThumbnail';
+import { ChevronUp, ChevronDown } from 'lucide-react';
 
 interface PartsLibraryProps {
   availableParts?: string[];
@@ -48,52 +50,48 @@ export const PartsLibrary: React.FC<PartsLibraryProps> = ({
     return (
       <button
         onClick={onToggleCollapse}
-        className="fixed left-0 top-1/2 -translate-y-1/2 z-40 bg-white/90 backdrop-blur-sm rounded-r-xl p-3 shadow-lg border-r border-y border-border"
+        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-card/95 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg border border-border flex items-center gap-2 hover:bg-secondary transition-colors"
       >
-        <span className="text-2xl">🧰</span>
+        <ChevronUp className="h-4 w-4" />
+        <span className="text-sm font-medium">Parts</span>
       </button>
     );
   }
 
   return (
-    <div className="w-72 bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl border border-border overflow-hidden flex flex-col">
-      {/* Header */}
-      <div className="p-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white flex items-center justify-between">
-        <h2 className="font-bold text-lg flex items-center gap-2">
-          <span>🧰</span> Parts Toolbox
-        </h2>
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-sm border-t border-border">
+      {/* Header with categories */}
+      <div className="flex items-center justify-between px-4 py-2 border-b border-border/50">
+        <div className="flex items-center gap-1">
+          {CATEGORIES.map(cat => (
+            <button
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.id)}
+              className={cn(
+                "px-3 py-1.5 rounded text-sm font-medium transition-all",
+                selectedCategory === cat.id
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+              )}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
+        
         {onToggleCollapse && (
           <button
             onClick={onToggleCollapse}
-            className="p-1 hover:bg-white/20 rounded transition-colors"
+            className="p-1.5 hover:bg-secondary rounded transition-colors text-muted-foreground hover:text-foreground"
           >
-            ✕
+            <ChevronDown className="h-4 w-4" />
           </button>
         )}
       </div>
 
-      {/* Category Tabs */}
-      <div className="flex flex-wrap gap-1 p-2 bg-muted/50 border-b">
-        {CATEGORIES.map(cat => (
-          <button
-            key={cat.id}
-            onClick={() => setSelectedCategory(cat.id)}
-            className={cn(
-              "px-2 py-1 rounded-lg text-sm font-medium transition-all",
-              selectedCategory === cat.id
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "bg-background hover:bg-muted"
-            )}
-          >
-            <span className="mr-1">{cat.icon}</span>
-            {cat.name}
-          </button>
-        ))}
-      </div>
-
-      {/* Parts Grid */}
-      <ScrollArea className="flex-1 p-2">
-        <div className="grid grid-cols-2 gap-2">
+      {/* Parts grid - horizontal scroll */}
+      <ScrollArea className="w-full">
+        <div className="flex gap-2 p-3">
           {filteredParts.map(part => {
             const { used, limit, remaining } = getPartCount(part.id);
             const isDisabled = remaining <= 0;
@@ -106,52 +104,46 @@ export const PartsLibrary: React.FC<PartsLibraryProps> = ({
                     onDragStart={(e) => handleDragStart(e, part)}
                     onClick={() => !isDisabled && onSelectPart(part)}
                     className={cn(
-                      "p-3 rounded-xl border-2 cursor-grab active:cursor-grabbing",
+                      "flex-shrink-0 w-20 p-2 rounded-lg border-2 cursor-grab active:cursor-grabbing",
                       "flex flex-col items-center gap-1 transition-all",
-                      "hover:scale-105 hover:shadow-lg",
+                      "hover:scale-105",
                       isDisabled
-                        ? "opacity-40 cursor-not-allowed bg-muted"
-                        : "bg-gradient-to-br from-white to-muted/30 border-border hover:border-primary"
+                        ? "opacity-40 cursor-not-allowed bg-muted/50 border-border"
+                        : "bg-secondary/50 border-border hover:border-primary hover:bg-secondary"
                     )}
-                    style={{
-                      borderColor: isDisabled ? undefined : part.color + '40'
-                    }}
                   >
-                    <span className="text-3xl">{part.icon}</span>
-                    <span className="text-xs font-medium text-center leading-tight">
+                    <PartThumbnail part={part} size={36} />
+                    <span className="text-[10px] font-medium text-center leading-tight text-foreground/80 truncate w-full">
                       {part.name}
                     </span>
                     {limit && (
                       <span className={cn(
-                        "text-xs px-2 py-0.5 rounded-full",
-                        remaining > 0 ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                        "text-[9px] px-1.5 py-0.5 rounded-full font-medium",
+                        remaining > 0 
+                          ? "bg-game-success/20 text-game-success" 
+                          : "bg-destructive/20 text-destructive"
                       )}>
                         {remaining}/{limit}
                       </span>
                     )}
                   </div>
                 </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
+                <TooltipContent side="top" className="max-w-xs">
                   <p className="font-semibold">{part.name}</p>
                   <p className="text-sm text-muted-foreground">{part.description}</p>
                 </TooltipContent>
               </Tooltip>
             );
           })}
+
+          {filteredParts.length === 0 && (
+            <div className="text-center py-4 text-muted-foreground w-full">
+              <p className="text-sm">No parts available in this category</p>
+            </div>
+          )}
         </div>
-
-        {filteredParts.length === 0 && (
-          <div className="text-center py-8 text-muted-foreground">
-            <p className="text-2xl mb-2">📦</p>
-            <p className="text-sm">No parts available in this category</p>
-          </div>
-        )}
+        <ScrollBar orientation="horizontal" />
       </ScrollArea>
-
-      {/* Instructions */}
-      <div className="p-3 bg-muted/30 border-t text-xs text-muted-foreground text-center">
-        Drag parts to the canvas or tap to add
-      </div>
     </div>
   );
 };
