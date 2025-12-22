@@ -177,24 +177,23 @@ const Index = () => {
 
         {/* Centered Game Canvas with metal frame */}
         <main className="flex-1 flex items-center justify-center p-4 pb-36">
-          <div className="relative">
+          <div className="relative group">
             {/* Outer metal frame */}
             <div className="absolute -inset-3 metal-frame rounded-lg" />
             
-            {/* Screws in corners */}
-            <div className="absolute -top-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10" />
-            <div className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10" />
-            <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10" />
-            <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10" />
+            {/* Screws in corners with rotation on hover */}
+            <div className="absolute -top-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90" />
+            <div className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-75" />
+            <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-100" />
+            <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-150" />
             
             {/* Inner game area with blueprint grid */}
             <div 
-              className="relative blueprint-grid rounded overflow-hidden"
+              className="canvas-container relative blueprint-grid rounded overflow-hidden"
               style={{ 
                 width: canvasSize.width, 
                 height: canvasSize.height,
                 backgroundColor: 'hsl(var(--game-surface))',
-                boxShadow: 'inset 0 0 40px rgba(0,0,0,0.6)'
               }}
             >
               <GameCanvas
