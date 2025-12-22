@@ -3,8 +3,7 @@ import { useGameState, PlacedPart } from '@/hooks/useGameState';
 import { useGameSounds } from '@/hooks/useGameSounds';
 import { MainMenu } from '@/components/game/MainMenu';
 import { GameCanvas } from '@/components/game/GameCanvas';
-import { PartsLibrary } from '@/components/game/PartsLibrary';
-import { GameToolbar } from '@/components/game/GameToolbar';
+import { PartsSidebar } from '@/components/game/PartsSidebar';
 import { TutorialOverlay } from '@/components/game/TutorialOverlay';
 import { HintsDialog } from '@/components/game/HintsDialog';
 import { WinDialog } from '@/components/game/WinDialog';
@@ -12,6 +11,10 @@ import { PartDefinition, getPartById } from '@/lib/parts';
 import { getLevelById } from '@/lib/levels';
 import { toast } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import { Play, Pause, RotateCcw, Trash2, Lightbulb } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const Index = () => {
   const gameState = useGameState();
@@ -19,17 +22,16 @@ const Index = () => {
   const [showHints, setShowHints] = useState(false);
   const [showWin, setShowWin] = useState(false);
   const [earnedStars, setEarnedStars] = useState(1);
-  const [partsCollapsed, setPartsCollapsed] = useState(false);
   const [caughtParts, setCaughtParts] = useState<Set<string>>(new Set());
 
-  // Get canvas dimensions - now centered
+  // Get canvas dimensions - fills available space
   const getCanvasDimensions = () => {
-    const toolbarHeight = 56;
-    const partsHeight = partsCollapsed ? 48 : 140;
+    const sidebarWidth = 224; // w-56 = 14rem = 224px
     const padding = 32;
+    const toolbarHeight = 48;
     
-    const availableWidth = window.innerWidth - padding * 2;
-    const availableHeight = window.innerHeight - toolbarHeight - partsHeight - padding;
+    const availableWidth = window.innerWidth - sidebarWidth - padding * 2;
+    const availableHeight = window.innerHeight - toolbarHeight - padding * 2;
     
     const aspectRatio = 4 / 3;
     let width = Math.min(availableWidth, 1100);
@@ -49,7 +51,7 @@ const Index = () => {
     const handleResize = () => setCanvasSize(getCanvasDimensions());
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [partsCollapsed]);
+  }, []);
 
   // Check URL for shared contraption
   useEffect(() => {
@@ -130,6 +132,10 @@ const Index = () => {
     }
   };
 
+  const status = gameState.status === 'editing' ? 'idle' : gameState.status === 'running' ? 'playing' : gameState.status;
+  const isEditing = gameState.status === 'editing';
+  const canClear = gameState.placedParts.some(p => !p.isLocked);
+
   // Show menu
   if (gameState.mode === 'menu') {
     return (
@@ -146,83 +152,157 @@ const Index = () => {
     );
   }
 
-  // Game view with industrial styling
+  // Game view with sidebar layout
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-background flex flex-col">
-        {/* Compact Toolbar */}
-        <GameToolbar
-          mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
-          levelNumber={gameState.currentLevel?.id}
-          levelName={gameState.currentLevel?.name}
-          stars={gameState.progress.starRatings[gameState.currentLevel?.id || 0] || 0}
-          maxStars={3}
-          status={gameState.status === 'editing' ? 'idle' : gameState.status === 'running' ? 'playing' : gameState.status}
-          simulationSpeed={gameState.simulationSpeed}
-          isEditing={gameState.status === 'editing'}
-          canClear={gameState.placedParts.some(p => !p.isLocked)}
-          isSoundEnabled={gameState.soundEnabled}
-          isMusicEnabled={gameState.musicEnabled}
-          onBack={gameState.goToMenu}
-          onPlay={() => { setCaughtParts(new Set()); gameState.startSimulation(); }}
-          onPause={gameState.pauseSimulation}
-          onResume={gameState.resumeSimulation}
-          onReset={() => { setCaughtParts(new Set()); gameState.stopSimulation(); }}
-          onClear={gameState.clearParts}
-          onSpeedChange={gameState.setSimulationSpeed}
-          onToggleSound={() => gameState.setSoundEnabled(!gameState.soundEnabled)}
-          onToggleMusic={() => gameState.setMusicEnabled(!gameState.musicEnabled)}
-          onShowHints={gameState.currentLevel?.hints ? () => setShowHints(true) : undefined}
-        />
-
-        {/* Centered Game Canvas with metal frame */}
-        <main className="flex-1 flex items-center justify-center p-4 pb-36">
-          <div className="relative group">
-            {/* Outer metal frame */}
-            <div className="absolute -inset-3 metal-frame rounded-lg" />
-            
-            {/* Screws in corners with rotation on hover */}
-            <div className="absolute -top-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90" />
-            <div className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-75" />
-            <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-100" />
-            <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-150" />
-            
-            {/* Inner game area with blueprint grid */}
-            <div 
-              className="canvas-container relative blueprint-grid rounded overflow-hidden"
-              style={{ 
-                width: canvasSize.width, 
-                height: canvasSize.height,
-                backgroundColor: 'hsl(var(--game-surface))',
-              }}
-            >
-              <GameCanvas
-                width={canvasSize.width}
-                height={canvasSize.height}
-                placedParts={gameState.placedParts}
-                selectedPartId={gameState.selectedPartId}
-                status={gameState.status}
-                simulationSpeed={gameState.simulationSpeed}
-                onSelectPart={gameState.setSelectedPartId}
-                onUpdatePart={gameState.updatePart}
-                onRemovePart={gameState.removePart}
-                onDropPart={handleDropPart}
-                onBucketCatch={handleBucketCatch}
-                onCollision={handleCollision}
-              />
-            </div>
-          </div>
-        </main>
-
-        {/* Bottom Parts Library */}
-        <PartsLibrary
+      <div className="h-screen bg-background flex">
+        {/* Left Sidebar with Parts */}
+        <PartsSidebar
           availableParts={gameState.currentLevel?.availableParts}
           partLimits={gameState.currentLevel?.partLimits}
           usedParts={usedParts}
           onSelectPart={(part) => handleDropPart(part, canvasSize.width / 2, canvasSize.height / 2)}
-          isCollapsed={partsCollapsed}
-          onToggleCollapse={() => setPartsCollapsed(!partsCollapsed)}
+          levelName={gameState.currentLevel?.name}
+          levelNumber={gameState.currentLevel?.id}
+          mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
+          isSoundEnabled={gameState.soundEnabled}
+          isMusicEnabled={gameState.musicEnabled}
+          onToggleSound={() => gameState.setSoundEnabled(!gameState.soundEnabled)}
+          onToggleMusic={() => gameState.setMusicEnabled(!gameState.musicEnabled)}
+          onBack={gameState.goToMenu}
         />
+
+        {/* Main content area */}
+        <div className="flex-1 flex flex-col min-w-0">
+          {/* Compact Toolbar */}
+          <div className="h-12 bg-card/95 backdrop-blur-sm border-b border-border flex items-center px-4 gap-3">
+            {/* Game Controls */}
+            {status === 'idle' && (
+              <Button
+                onClick={() => { setCaughtParts(new Set()); gameState.startSimulation(); }}
+                size="sm"
+                className="bg-game-success hover:bg-game-success/90 text-primary-foreground gap-1.5"
+              >
+                <Play className="h-4 w-4" />
+                Start
+              </Button>
+            )}
+            
+            {status === 'playing' && (
+              <Button
+                onClick={gameState.pauseSimulation}
+                size="sm"
+                variant="secondary"
+                className="gap-1.5"
+              >
+                <Pause className="h-4 w-4" />
+                Pause
+              </Button>
+            )}
+            
+            {status === 'paused' && (
+              <Button
+                onClick={gameState.resumeSimulation}
+                size="sm"
+                className="bg-game-success hover:bg-game-success/90 text-primary-foreground gap-1.5"
+              >
+                <Play className="h-4 w-4" />
+                Resume
+              </Button>
+            )}
+
+            {(status === 'playing' || status === 'paused' || status === 'won' || status === 'lost') && (
+              <Button
+                onClick={() => { setCaughtParts(new Set()); gameState.stopSimulation(); }}
+                size="sm"
+                variant="outline"
+                className="gap-1.5 border-border"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Reset
+              </Button>
+            )}
+
+            {isEditing && canClear && (
+              <Button
+                onClick={gameState.clearParts}
+                size="sm"
+                variant="outline"
+                className="gap-1.5 border-destructive/50 text-destructive hover:bg-destructive/10"
+              >
+                <Trash2 className="h-4 w-4" />
+                Clear
+              </Button>
+            )}
+
+            {/* Speed Slider */}
+            <div className="flex items-center gap-2 ml-2">
+              <span className="text-xs text-muted-foreground">Speed</span>
+              <Slider
+                value={[gameState.simulationSpeed]}
+                onValueChange={([value]) => gameState.setSimulationSpeed(value)}
+                min={0.25}
+                max={3}
+                step={0.25}
+                className="w-20"
+              />
+              <span className="text-xs text-muted-foreground w-6">
+                {gameState.simulationSpeed}x
+              </span>
+            </div>
+
+            {/* Hints button */}
+            {gameState.mode === 'puzzle' && gameState.currentLevel?.hints && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowHints(true)}
+                className="h-8 w-8 text-primary hover:text-primary hover:bg-primary/10 ml-auto"
+              >
+                <Lightbulb className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
+
+          {/* Game Canvas */}
+          <div className="flex-1 p-4 overflow-hidden">
+            <div className="relative group inline-block">
+              {/* Outer metal frame */}
+              <div className="absolute -inset-3 metal-frame rounded-lg" />
+              
+              {/* Screws in corners with rotation on hover */}
+              <div className="absolute -top-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90" />
+              <div className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-75" />
+              <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-100" />
+              <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-150" />
+              
+              {/* Inner game area with blueprint grid */}
+              <div 
+                className="canvas-container relative blueprint-grid rounded overflow-hidden"
+                style={{ 
+                  width: canvasSize.width, 
+                  height: canvasSize.height,
+                  backgroundColor: 'hsl(var(--game-surface))',
+                }}
+              >
+                <GameCanvas
+                  width={canvasSize.width}
+                  height={canvasSize.height}
+                  placedParts={gameState.placedParts}
+                  selectedPartId={gameState.selectedPartId}
+                  status={gameState.status}
+                  simulationSpeed={gameState.simulationSpeed}
+                  onSelectPart={gameState.setSelectedPartId}
+                  onUpdatePart={gameState.updatePart}
+                  onRemovePart={gameState.removePart}
+                  onDropPart={handleDropPart}
+                  onBucketCatch={handleBucketCatch}
+                  onCollision={handleCollision}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
 
         {/* Hints Dialog */}
         {gameState.currentLevel && (
