@@ -155,11 +155,11 @@ const Index = () => {
           mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
           levelNumber={gameState.currentLevel?.id}
           levelName={gameState.currentLevel?.name}
-          stars={gameState.progress.levelsCompleted[gameState.currentLevel?.id || 0] || 0}
+          stars={gameState.progress.starRatings[gameState.currentLevel?.id || 0] || 0}
           maxStars={3}
-          status={gameState.status}
+          status={gameState.status === 'editing' ? 'idle' : gameState.status === 'running' ? 'playing' : gameState.status}
           simulationSpeed={gameState.simulationSpeed}
-          isEditing={gameState.status === 'idle'}
+          isEditing={gameState.status === 'editing'}
           canClear={gameState.placedParts.some(p => !p.isLocked)}
           isSoundEnabled={gameState.soundEnabled}
           isMusicEnabled={gameState.musicEnabled}
