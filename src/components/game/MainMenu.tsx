@@ -118,10 +118,40 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           Drag parts • Build machines • Solve puzzles!
         </p>
 
-        {/* Creator credit */}
-        <p className="text-white/40 text-xs mt-6">
-          Created by <a href="https://twitter.com/magnusfroste" target="_blank" rel="noopener noreferrer" className="hover:text-white/60 transition-colors">@magnusfroste</a>
-        </p>
+        {/* Credits & Links */}
+        <div className="mt-8 space-y-2">
+          <p className="text-white/50 text-xs">
+            Featured on{' '}
+            <a 
+              href="https://www.skolappar.com" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="underline hover:text-white/70 transition-colors"
+            >
+              Skolappar.com
+            </a>
+          </p>
+          <p className="text-white/40 text-xs">
+            Created by{' '}
+            <a 
+              href="https://twitter.com/magnusfroste" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="hover:text-white/60 transition-colors"
+            >
+              @magnusfroste
+            </a>
+            {' '}•{' '}
+            <a 
+              href="https://github.com/magnusfroste/contraption-lab" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="hover:text-white/60 transition-colors"
+            >
+              MIT License
+            </a>
+          </p>
+        </div>
       </div>
 
       {/* Level Selector Modal */}
