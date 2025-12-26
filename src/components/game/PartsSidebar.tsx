@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { PARTS, PartDefinition } from '@/lib/parts';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -16,6 +16,7 @@ interface PartsSidebarProps {
   levelNumber?: number;
   mode: 'puzzle' | 'sandbox';
   onBack: () => void;
+  onTouchDragStart?: (part: PartDefinition, x: number, y: number) => void;
 }
 
 export const PartsSidebar: React.FC<PartsSidebarProps> = ({
@@ -27,7 +28,10 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
   levelNumber,
   mode,
   onBack,
+  onTouchDragStart,
 }) => {
+  const touchStartRef = useRef<{ x: number; y: number; partId: string } | null>(null);
+
   const filteredParts = PARTS.filter(part => {
     if (availableParts && !availableParts.includes(part.id)) return false;
     return true;
@@ -47,6 +51,34 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
     }
     e.dataTransfer.setData('application/json', JSON.stringify(part));
     e.dataTransfer.effectAllowed = 'copy';
+  };
+
+  const handleTouchStart = (e: React.TouchEvent, part: PartDefinition) => {
+    const { remaining } = getPartCount(part.id);
+    if (remaining <= 0) return;
+    
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY, partId: part.id };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent, part: PartDefinition) => {
+    if (!touchStartRef.current || touchStartRef.current.partId !== part.id) return;
+    
+    const touch = e.touches[0];
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+    
+    // Start drag after moving 10px
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+      if (onTouchDragStart) {
+        onTouchDragStart(part, touch.clientX, touch.clientY);
+      }
+      touchStartRef.current = null;
+    }
+  };
+
+  const handleTouchEnd = () => {
+    touchStartRef.current = null;
   };
 
   return (
@@ -92,9 +124,12 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
                   <div
                     draggable={!isDisabled}
                     onDragStart={(e) => handleDragStart(e, part)}
+                    onTouchStart={(e) => handleTouchStart(e, part)}
+                    onTouchMove={(e) => handleTouchMove(e, part)}
+                    onTouchEnd={handleTouchEnd}
                     onClick={() => !isDisabled && onSelectPart(part)}
                     className={cn(
-                      "part-card p-2 rounded-lg border-2 cursor-grab active:cursor-grabbing",
+                      "part-card p-2 rounded-lg border-2 cursor-grab active:cursor-grabbing touch-none",
                       "flex flex-col items-center gap-1",
                       isDisabled
                         ? "opacity-40 cursor-not-allowed bg-muted/50 border-border"

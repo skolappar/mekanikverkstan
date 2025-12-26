@@ -1,7 +1,8 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useGameState, PlacedPart } from '@/hooks/useGameState';
 import { useGameSounds } from '@/hooks/useGameSounds';
 import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
+import { useTouchDrag } from '@/hooks/useTouchDrag';
 import { MainMenu } from '@/components/game/MainMenu';
 import { GameCanvas } from '@/components/game/GameCanvas';
 import { PartsSidebar } from '@/components/game/PartsSidebar';
@@ -9,6 +10,7 @@ import { TutorialOverlay } from '@/components/game/TutorialOverlay';
 import { HintsDialog } from '@/components/game/HintsDialog';
 import { WinDialog } from '@/components/game/WinDialog';
 import { PartDefinition, getPartById } from '@/lib/parts';
+import { PartThumbnail } from '@/components/game/PartThumbnail';
 import { getLevelById } from '@/lib/levels';
 import { toast } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -22,6 +24,8 @@ const Index = () => {
   const { playSound } = useGameSounds(gameState.soundEnabled);
   const isGameRunning = gameState.status === 'running';
   useBackgroundMusic(gameState.musicEnabled, isGameRunning);
+  const { dragState, startDrag, endDrag, cancelDrag } = useTouchDrag();
+  const canvasContainerRef = useRef<HTMLDivElement>(null);
   const [showHints, setShowHints] = useState(false);
   const [showWin, setShowWin] = useState(false);
   const [earnedStars, setEarnedStars] = useState(1);
@@ -81,6 +85,28 @@ const Index = () => {
     gameState.addPart(partDef, x, y);
     playSound('drop');
   }, [gameState, playSound]);
+
+  // Handle touch drag from sidebar
+  const handleTouchDragStart = useCallback((part: PartDefinition, x: number, y: number) => {
+    startDrag(part, x, y);
+  }, [startDrag]);
+
+  // Handle touch end on canvas for drop
+  const handleCanvasTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (!dragState.isDragging || !dragState.part) return;
+    
+    const state = endDrag();
+    if (!state.part || !canvasContainerRef.current) return;
+    
+    const rect = canvasContainerRef.current.getBoundingClientRect();
+    const x = state.position.x - rect.left;
+    const y = state.position.y - rect.top;
+    
+    // Check if drop position is within canvas bounds
+    if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+      handleDropPart(state.part, x, y);
+    }
+  }, [dragState.isDragging, dragState.part, endDrag, handleDropPart]);
 
   const handleBucketCatch = useCallback((partId: string) => {
     setCaughtParts(prev => {
@@ -173,6 +199,7 @@ const Index = () => {
           levelNumber={gameState.currentLevel?.id}
           mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
           onBack={gameState.goToMenu}
+          onTouchDragStart={handleTouchDragStart}
         />
 
         {/* Main content area */}
@@ -301,12 +328,14 @@ const Index = () => {
               
               {/* Inner game area with blueprint grid */}
               <div 
+                ref={canvasContainerRef}
                 className="canvas-container relative blueprint-grid rounded overflow-hidden"
                 style={{ 
                   width: canvasSize.width, 
                   height: canvasSize.height,
                   backgroundColor: 'hsl(var(--game-surface))',
                 }}
+                onTouchEnd={handleCanvasTouchEnd}
               >
                 <GameCanvas
                   width={canvasSize.width}
@@ -325,6 +354,21 @@ const Index = () => {
               </div>
             </div>
           </div>
+
+          {/* Touch drag ghost indicator */}
+          {dragState.isDragging && dragState.part && (
+            <div 
+              className="fixed pointer-events-none z-50 opacity-75 transform -translate-x-1/2 -translate-y-1/2"
+              style={{
+                left: dragState.position.x,
+                top: dragState.position.y,
+              }}
+            >
+              <div className="p-2 bg-primary/20 rounded-lg border-2 border-primary">
+                <PartThumbnail part={dragState.part} size={48} />
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Hints Dialog */}
