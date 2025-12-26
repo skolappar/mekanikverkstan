@@ -104,10 +104,14 @@ const Index = () => {
   }, [gameState, playSound]);
 
   const handleCollision = useCallback((velocity: number) => {
-    if (velocity > 2) {
+    if (velocity > 6) {
+      playSound('collisionHard');
+    } else if (velocity > 3) {
       playSound('collision');
-    } else if (velocity > 0.5) {
+    } else if (velocity > 1.5) {
       playSound('bounce');
+    } else if (velocity > 0.5) {
+      playSound('collisionSoft');
     }
   }, [playSound]);
 
