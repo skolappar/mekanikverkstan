@@ -85,6 +85,33 @@ const Index = () => {
     }
   }, []);
 
+  // Keyboard shortcuts for undo/redo
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Only handle when in editing mode
+      if (gameState.status !== 'editing') return;
+      
+      // Undo: Ctrl+Z or Cmd+Z
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        if (gameState.canUndo) {
+          gameState.undo();
+        }
+      }
+      
+      // Redo: Ctrl+Y or Cmd+Shift+Z or Ctrl+Shift+Z
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
+        e.preventDefault();
+        if (gameState.canRedo) {
+          gameState.redo();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [gameState.status, gameState.canUndo, gameState.canRedo, gameState.undo, gameState.redo]);
+
   // Count used parts
   const usedParts = gameState.placedParts.reduce((acc, part) => {
     if (!part.isLocked) {
@@ -229,6 +256,10 @@ const Index = () => {
             status={status}
             simulationSpeed={gameState.simulationSpeed}
             canClear={canClear}
+            canUndo={gameState.canUndo}
+            canRedo={gameState.canRedo}
+            onUndo={gameState.undo}
+            onRedo={gameState.redo}
             soundEnabled={gameState.soundEnabled}
             musicEnabled={gameState.musicEnabled}
             onPlay={() => { setCaughtParts(new Set()); gameState.startSimulation(); }}

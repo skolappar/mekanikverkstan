@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { PartDefinition, getPartById } from '@/lib/parts';
 import { Level, getLevelById } from '@/lib/levels';
 
@@ -28,6 +28,7 @@ export type GameMode = 'menu' | 'puzzle' | 'sandbox';
 export type GameStatus = 'editing' | 'running' | 'paused' | 'won' | 'lost';
 
 const STORAGE_KEY = 'stem-contraption-lab';
+const MAX_UNDO_HISTORY = 50;
 
 const defaultProgress: GameProgress = {
   completedLevels: [],
@@ -38,6 +39,11 @@ const defaultProgress: GameProgress = {
     'domino', 'bucket'
   ]
 };
+
+interface HistoryEntry {
+  parts: PlacedPart[];
+  timestamp: number;
+}
 
 export function useGameState() {
   const [mode, setMode] = useState<GameMode>('menu');
@@ -51,6 +57,36 @@ export function useGameState() {
   const [showTutorial, setShowTutorial] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [musicEnabled, setMusicEnabled] = useState(true);
+
+  // Undo/Redo state
+  const [undoStack, setUndoStack] = useState<HistoryEntry[]>([]);
+  const [redoStack, setRedoStack] = useState<HistoryEntry[]>([]);
+  const isUndoingRef = useRef(false);
+  const lastActionTimeRef = useRef(0);
+
+  const canUndo = undoStack.length > 0;
+  const canRedo = redoStack.length > 0;
+
+  // Save current state to undo stack (debounced for rapid changes like rotation)
+  const saveToHistory = useCallback((currentParts: PlacedPart[]) => {
+    if (isUndoingRef.current) return;
+    
+    const now = Date.now();
+    // Debounce rapid changes (like continuous rotation) - only save if 100ms passed
+    if (now - lastActionTimeRef.current < 100) return;
+    lastActionTimeRef.current = now;
+    
+    setUndoStack(prev => {
+      const newStack = [...prev, { parts: currentParts, timestamp: now }];
+      // Limit stack size
+      if (newStack.length > MAX_UNDO_HISTORY) {
+        return newStack.slice(-MAX_UNDO_HISTORY);
+      }
+      return newStack;
+    });
+    // Clear redo stack when new action is taken
+    setRedoStack([]);
+  }, []);
 
   // Load saved data on mount
   useEffect(() => {
@@ -81,6 +117,42 @@ export function useGameState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }, [progress, savedContraptions, showTutorial, soundEnabled, musicEnabled]);
 
+  const undo = useCallback(() => {
+    if (undoStack.length === 0) return;
+    
+    isUndoingRef.current = true;
+    
+    const lastState = undoStack[undoStack.length - 1];
+    setRedoStack(prev => [...prev, { parts: placedParts, timestamp: Date.now() }]);
+    setUndoStack(prev => prev.slice(0, -1));
+    setPlacedParts(lastState.parts);
+    
+    // Reset flag after state update
+    setTimeout(() => {
+      isUndoingRef.current = false;
+    }, 0);
+  }, [undoStack, placedParts]);
+
+  const redo = useCallback(() => {
+    if (redoStack.length === 0) return;
+    
+    isUndoingRef.current = true;
+    
+    const nextState = redoStack[redoStack.length - 1];
+    setUndoStack(prev => [...prev, { parts: placedParts, timestamp: Date.now() }]);
+    setRedoStack(prev => prev.slice(0, -1));
+    setPlacedParts(nextState.parts);
+    
+    setTimeout(() => {
+      isUndoingRef.current = false;
+    }, 0);
+  }, [redoStack, placedParts]);
+
+  const clearHistory = useCallback(() => {
+    setUndoStack([]);
+    setRedoStack([]);
+  }, []);
+
   const startPuzzleMode = useCallback((levelId: number) => {
     const level = getLevelById(levelId);
     if (!level) return;
@@ -104,7 +176,8 @@ export function useGameState() {
     
     setPlacedParts(parts);
     setSelectedPartId(null);
-  }, []);
+    clearHistory();
+  }, [clearHistory]);
 
   const startSandboxMode = useCallback(() => {
     setMode('sandbox');
@@ -112,7 +185,8 @@ export function useGameState() {
     setStatus('editing');
     setPlacedParts([]);
     setSelectedPartId(null);
-  }, []);
+    clearHistory();
+  }, [clearHistory]);
 
   const goToMenu = useCallback(() => {
     setMode('menu');
@@ -120,36 +194,55 @@ export function useGameState() {
     setCurrentLevel(null);
     setPlacedParts([]);
     setSelectedPartId(null);
-  }, []);
+    clearHistory();
+  }, [clearHistory]);
 
   const addPart = useCallback((partDef: PartDefinition, x: number, y: number) => {
-    const newPart: PlacedPart = {
-      id: `part-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      partDef,
-      x,
-      y,
-      angle: 0,
-      isLocked: false
-    };
-    setPlacedParts(prev => [...prev, newPart]);
-    return newPart.id;
-  }, []);
+    setPlacedParts(prev => {
+      saveToHistory(prev);
+      const newPart: PlacedPart = {
+        id: `part-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        partDef,
+        x,
+        y,
+        angle: 0,
+        isLocked: false
+      };
+      return [...prev, newPart];
+    });
+  }, [saveToHistory]);
 
   const updatePart = useCallback((id: string, updates: Partial<PlacedPart>) => {
-    setPlacedParts(prev => prev.map(p => 
-      p.id === id ? { ...p, ...updates } : p
-    ));
-  }, []);
+    setPlacedParts(prev => {
+      // Only save to history for significant changes (not during continuous drag/rotate)
+      const isSignificantChange = 'x' in updates || 'y' in updates || 'angle' in updates;
+      if (isSignificantChange && !isUndoingRef.current) {
+        saveToHistory(prev);
+      }
+      return prev.map(p => p.id === id ? { ...p, ...updates } : p);
+    });
+  }, [saveToHistory]);
 
   const removePart = useCallback((id: string) => {
-    setPlacedParts(prev => prev.filter(p => p.id !== id || p.isLocked));
+    setPlacedParts(prev => {
+      const partToRemove = prev.find(p => p.id === id);
+      if (!partToRemove || partToRemove.isLocked) return prev;
+      saveToHistory(prev);
+      return prev.filter(p => p.id !== id);
+    });
     if (selectedPartId === id) setSelectedPartId(null);
-  }, [selectedPartId]);
+  }, [selectedPartId, saveToHistory]);
 
   const clearParts = useCallback(() => {
-    setPlacedParts(prev => prev.filter(p => p.isLocked));
+    setPlacedParts(prev => {
+      const hasUnlockedParts = prev.some(p => !p.isLocked);
+      if (hasUnlockedParts) {
+        saveToHistory(prev);
+      }
+      return prev.filter(p => p.isLocked);
+    });
     setSelectedPartId(null);
-  }, []);
+  }, [saveToHistory]);
 
   const startSimulation = useCallback(() => {
     setStatus('running');
@@ -205,7 +298,8 @@ export function useGameState() {
     
     setPlacedParts(contraption.parts);
     setStatus('editing');
-  }, [savedContraptions]);
+    clearHistory();
+  }, [savedContraptions, clearHistory]);
 
   const deleteContraption = useCallback((id: string) => {
     setSavedContraptions(prev => prev.filter(c => c.id !== id));
@@ -242,12 +336,13 @@ export function useGameState() {
       setMode('sandbox');
       setPlacedParts(parts);
       setStatus('editing');
+      clearHistory();
       return true;
     } catch (e) {
       console.error('Failed to load shared contraption:', e);
       return false;
     }
-  }, []);
+  }, [clearHistory]);
 
   return {
     // State
@@ -262,6 +357,12 @@ export function useGameState() {
     showTutorial,
     soundEnabled,
     musicEnabled,
+    
+    // Undo/Redo
+    canUndo,
+    canRedo,
+    undo,
+    redo,
     
     // Setters
     setSelectedPartId,
