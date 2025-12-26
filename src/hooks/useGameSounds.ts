@@ -1,9 +1,28 @@
 import { useCallback, useRef, useEffect } from 'react';
 
-type SoundType = 'bounce' | 'collision' | 'drop' | 'victory' | 'click' | 'whoosh' | 'pop' | 'firework' | 'fireworkBurst' | 'confetti';
+type SoundType = 
+  | 'bounce' 
+  | 'collision' 
+  | 'collisionHard' 
+  | 'collisionSoft'
+  | 'drop' 
+  | 'victory' 
+  | 'click' 
+  | 'whoosh' 
+  | 'pop' 
+  | 'firework' 
+  | 'fireworkBurst' 
+  | 'confetti'
+  | 'spring'
+  | 'gear'
+  | 'domino'
+  | 'metal'
+  | 'wood'
+  | 'balloon';
 
 export function useGameSounds(enabled: boolean = true) {
   const audioContextRef = useRef<AudioContext | null>(null);
+  const lastPlayTimeRef = useRef<Map<SoundType, number>>(new Map());
 
   useEffect(() => {
     // Create audio context on first user interaction
@@ -67,8 +86,14 @@ export function useGameSounds(enabled: boolean = true) {
     noise.start();
   }, [enabled]);
 
-  const playSound = useCallback((type: SoundType) => {
+  const playSound = useCallback((type: SoundType, debounceMs: number = 50) => {
     if (!enabled) return;
+
+    // Debounce rapid sounds
+    const now = Date.now();
+    const lastPlay = lastPlayTimeRef.current.get(type) || 0;
+    if (now - lastPlay < debounceMs) return;
+    lastPlayTimeRef.current.set(type, now);
 
     // Initialize audio context if needed
     if (!audioContextRef.current) {
@@ -78,14 +103,26 @@ export function useGameSounds(enabled: boolean = true) {
     switch (type) {
       case 'bounce':
         // High-pitched boing
-        playTone(400, 0.15, 'sine', 0.2);
-        setTimeout(() => playTone(600, 0.1, 'sine', 0.15), 30);
+        playTone(400, 0.15, 'sine', 0.15);
+        setTimeout(() => playTone(600, 0.1, 'sine', 0.1), 30);
         break;
 
       case 'collision':
         // Thud sound
-        playTone(150, 0.1, 'triangle', 0.3);
-        playNoise(0.05, 0.1);
+        playTone(150, 0.1, 'triangle', 0.25);
+        playNoise(0.05, 0.08);
+        break;
+
+      case 'collisionHard':
+        // Heavy impact
+        playTone(80, 0.15, 'triangle', 0.3);
+        playTone(120, 0.1, 'sawtooth', 0.15);
+        playNoise(0.08, 0.15);
+        break;
+
+      case 'collisionSoft':
+        // Gentle tap
+        playTone(300, 0.05, 'sine', 0.1);
         break;
 
       case 'drop':
@@ -141,6 +178,45 @@ export function useGameSounds(enabled: boolean = true) {
         // Soft shimmer/rustle
         playTone(2500, 0.08, 'sine', 0.02);
         playTone(3000, 0.06, 'sine', 0.015);
+        break;
+
+      case 'spring':
+        // Springy boing effect
+        playTone(200, 0.1, 'sine', 0.2);
+        setTimeout(() => playTone(400, 0.1, 'sine', 0.15), 40);
+        setTimeout(() => playTone(600, 0.1, 'sine', 0.1), 80);
+        setTimeout(() => playTone(500, 0.08, 'sine', 0.08), 120);
+        break;
+
+      case 'gear':
+        // Mechanical click
+        playTone(600, 0.03, 'square', 0.12);
+        playTone(400, 0.02, 'square', 0.08);
+        break;
+
+      case 'domino':
+        // Wooden clack
+        playTone(800, 0.04, 'triangle', 0.15);
+        playNoise(0.02, 0.05);
+        break;
+
+      case 'metal':
+        // Metallic clang
+        playTone(1200, 0.1, 'square', 0.15);
+        playTone(800, 0.08, 'triangle', 0.1);
+        setTimeout(() => playTone(600, 0.15, 'sine', 0.05), 50);
+        break;
+
+      case 'wood':
+        // Wooden thunk
+        playTone(200, 0.08, 'triangle', 0.2);
+        playNoise(0.03, 0.08);
+        break;
+
+      case 'balloon':
+        // Soft rubbery squeak
+        playTone(800, 0.05, 'sine', 0.08);
+        playTone(900, 0.04, 'sine', 0.06);
         break;
     }
   }, [enabled, playTone, playNoise]);
