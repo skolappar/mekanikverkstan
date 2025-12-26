@@ -5,6 +5,7 @@ import { PartDefinition } from '@/lib/parts';
 import { cn } from '@/lib/utils';
 import { PartVisual } from './PartVisual';
 import { CollisionParticles } from './CollisionParticles';
+import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 
 interface CollisionEvent {
   x: number;
@@ -54,6 +55,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const initialPositionsRef = useRef<Map<string, { x: number; y: number; angle: number }>>(new Map());
   const ROTATION_HANDLE_DISTANCE = 50;
+  const { vibrateOnRotate, vibrateOnSelect, vibrateOnDelete } = useHapticFeedback();
+  const lastRotationAngleRef = useRef<number | null>(null);
 
   // Touch gesture state for pinch-to-zoom, two-finger pan, and rotation
   const [scale, setScale] = useState(1);
@@ -549,6 +552,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         const dist = Math.sqrt((x - part.x) ** 2 + (y - part.y) ** 2);
         if (dist <= part.partDef.radius + padding) {
           onSelectPart(part.id);
+          vibrateOnSelect();
           setIsDragging(true);
           setDragOffset({ x: part.x - x, y: part.y - y });
           return;
@@ -570,6 +574,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         
         if (Math.abs(localX) <= halfW && Math.abs(localY) <= halfH) {
           onSelectPart(part.id);
+          vibrateOnSelect();
           setIsDragging(true);
           setDragOffset({ x: part.x - x, y: part.y - y });
           return;
@@ -578,7 +583,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
 
     onSelectPart(null);
-  }, [status, placedParts, selectedPartId, onSelectPart, ROTATION_HANDLE_DISTANCE, screenToCanvas]);
+  }, [status, placedParts, selectedPartId, onSelectPart, ROTATION_HANDLE_DISTANCE, screenToCanvas, vibrateOnSelect]);
 
   // Handle rotation
   const handleRotationMove = useCallback((e: React.PointerEvent) => {
@@ -739,6 +744,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       if (touchStateRef.current.isRotatingPart && touchStateRef.current.rotatingPartId) {
         const angleDelta = currentAngle - touchStateRef.current.initialAngle;
         const newPartAngle = touchStateRef.current.initialPartAngle + angleDelta;
+        
+        // Vibrate every 15 degrees of rotation
+        const snappedAngle = Math.round(newPartAngle / 15) * 15;
+        if (lastRotationAngleRef.current !== snappedAngle) {
+          vibrateOnRotate();
+          lastRotationAngleRef.current = snappedAngle;
+        }
+        
         onUpdatePart(touchStateRef.current.rotatingPartId, { angle: newPartAngle });
         return;
       }
@@ -757,7 +770,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         y: touchStateRef.current.initialPan.y + dy
       });
     }
-  }, [onUpdatePart]);
+  }, [onUpdatePart, vibrateOnRotate]);
 
   const handleTouchEnd = useCallback((e: React.TouchEvent) => {
     if (e.touches.length < 2) {
