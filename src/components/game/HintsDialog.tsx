@@ -58,25 +58,25 @@ export const HintsDialog: React.FC<HintsDialogProps> = ({
           </div>
 
           {/* Star Requirements */}
-          <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-            <h3 className="font-semibold mb-2 flex items-center gap-2">
-              <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+          <div className="p-4 bg-amber-900/30 rounded-lg border border-amber-600/50">
+            <h3 className="font-semibold mb-2 flex items-center gap-2 text-amber-200">
+              <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
               Star Ratings
             </h3>
-            <ul className="space-y-1 text-sm">
+            <ul className="space-y-1 text-sm text-amber-100">
               <li className="flex items-center gap-2">
-                <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
                 {level.stars.one}
               </li>
               <li className="flex items-center gap-2">
-                <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
-                <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
+                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
                 {level.stars.two}
               </li>
               <li className="flex items-center gap-2">
-                <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
-                <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
-                <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
+                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
+                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
                 {level.stars.three}
               </li>
             </ul>
@@ -95,7 +95,7 @@ export const HintsDialog: React.FC<HintsDialogProps> = ({
                   "w-full p-3 rounded-lg border text-left transition-all",
                   "flex items-center gap-3",
                   revealedHints.includes(idx)
-                    ? "bg-blue-50 border-blue-200"
+                    ? "bg-sky-900/40 border-sky-500/50"
                     : "bg-muted/30 border-border hover:bg-muted/50"
                 )}
               >
@@ -103,21 +103,21 @@ export const HintsDialog: React.FC<HintsDialogProps> = ({
                   {revealedHints.includes(idx) ? '💡' : '🔒'}
                 </span>
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-muted-foreground mb-1">
+                  <p className="text-sm font-medium text-foreground/70 mb-1">
                     Hint {idx + 1}
                   </p>
                   {revealedHints.includes(idx) ? (
-                    <p className="text-sm">{hint}</p>
+                    <p className="text-sm text-sky-100">{hint}</p>
                   ) : (
-                    <p className="text-sm italic text-muted-foreground">
+                    <p className="text-sm italic text-foreground/50">
                       Click to reveal...
                     </p>
                   )}
                 </div>
                 {revealedHints.includes(idx) ? (
-                  <EyeOff className="w-4 h-4 text-muted-foreground" />
+                  <EyeOff className="w-4 h-4 text-foreground/60" />
                 ) : (
-                  <Eye className="w-4 h-4 text-muted-foreground" />
+                  <Eye className="w-4 h-4 text-foreground/60" />
                 )}
               </button>
             ))}
