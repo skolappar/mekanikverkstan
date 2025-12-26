@@ -55,7 +55,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const initialPositionsRef = useRef<Map<string, { x: number; y: number; angle: number }>>(new Map());
   const ROTATION_HANDLE_DISTANCE = 50;
 
-  // Touch gesture state for pinch-to-zoom and two-finger pan
+  // Touch gesture state for pinch-to-zoom, two-finger pan, and rotation
   const [scale, setScale] = useState(1);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   
@@ -97,18 +97,27 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
     shake();
   }, []);
+
   const touchStateRef = useRef<{
     initialDistance: number;
     initialScale: number;
     initialPan: { x: number; y: number };
     initialMidpoint: { x: number; y: number };
+    initialAngle: number;
+    initialPartAngle: number;
     isGesturing: boolean;
+    isRotatingPart: boolean;
+    rotatingPartId: string | null;
   }>({
     initialDistance: 0,
     initialScale: 1,
     initialPan: { x: 0, y: 0 },
     initialMidpoint: { x: 0, y: 0 },
-    isGesturing: false
+    initialAngle: 0,
+    initialPartAngle: 0,
+    isGesturing: false,
+    isRotatingPart: false,
+    rotatingPartId: null
   });
 
   // Initialize physics engine
@@ -645,7 +654,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
   }, [status, onDropPart, screenToCanvas]);
 
-  // Touch gesture handlers for pinch-to-zoom and two-finger pan
+  // Touch gesture handlers for pinch-to-zoom, two-finger pan, and rotation
   const getDistance = (touches: React.TouchList) => {
     const dx = touches[0].clientX - touches[1].clientX;
     const dy = touches[0].clientY - touches[1].clientY;
@@ -657,21 +666,66 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     y: (touches[0].clientY + touches[1].clientY) / 2
   });
 
+  const getAngle = (touches: React.TouchList) => {
+    const dx = touches[1].clientX - touches[0].clientX;
+    const dy = touches[1].clientY - touches[0].clientY;
+    return Math.atan2(dy, dx) * (180 / Math.PI);
+  };
+
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     if (e.touches.length === 2) {
       e.preventDefault();
       const distance = getDistance(e.touches);
       const midpoint = getMidpoint(e.touches);
+      const angle = getAngle(e.touches);
       
+      // Check if we're touching a selected part for rotation
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (rect && selectedPartId && status === 'editing') {
+        const canvasMidX = midpoint.x - rect.left;
+        const canvasMidY = midpoint.y - rect.top;
+        
+        const selectedPart = placedParts.find(p => p.id === selectedPartId);
+        if (selectedPart && !selectedPart.isLocked) {
+          // Check if midpoint is near the part
+          const distToPart = Math.sqrt(
+            Math.pow(canvasMidX - selectedPart.x, 2) + 
+            Math.pow(canvasMidY - selectedPart.y, 2)
+          );
+          const partRadius = Math.max(selectedPart.partDef.width, selectedPart.partDef.height) / 2 + 60;
+          
+          if (distToPart < partRadius) {
+            // Rotate this part
+            touchStateRef.current = {
+              initialDistance: distance,
+              initialScale: scale,
+              initialPan: { ...panOffset },
+              initialMidpoint: midpoint,
+              initialAngle: angle,
+              initialPartAngle: selectedPart.angle,
+              isGesturing: true,
+              isRotatingPart: true,
+              rotatingPartId: selectedPart.id
+            };
+            return;
+          }
+        }
+      }
+      
+      // Default: pinch-to-zoom and pan
       touchStateRef.current = {
         initialDistance: distance,
         initialScale: scale,
         initialPan: { ...panOffset },
         initialMidpoint: midpoint,
-        isGesturing: true
+        initialAngle: angle,
+        initialPartAngle: 0,
+        isGesturing: true,
+        isRotatingPart: false,
+        rotatingPartId: null
       };
     }
-  }, [scale, panOffset]);
+  }, [scale, panOffset, selectedPartId, status, placedParts]);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
     if (e.touches.length === 2 && touchStateRef.current.isGesturing) {
@@ -679,6 +733,15 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       
       const currentDistance = getDistance(e.touches);
       const currentMidpoint = getMidpoint(e.touches);
+      const currentAngle = getAngle(e.touches);
+      
+      // If rotating a part
+      if (touchStateRef.current.isRotatingPart && touchStateRef.current.rotatingPartId) {
+        const angleDelta = currentAngle - touchStateRef.current.initialAngle;
+        const newPartAngle = touchStateRef.current.initialPartAngle + angleDelta;
+        onUpdatePart(touchStateRef.current.rotatingPartId, { angle: newPartAngle });
+        return;
+      }
       
       // Calculate new scale (pinch-to-zoom)
       const scaleRatio = currentDistance / touchStateRef.current.initialDistance;
@@ -694,11 +757,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         y: touchStateRef.current.initialPan.y + dy
       });
     }
-  }, []);
+  }, [onUpdatePart]);
 
   const handleTouchEnd = useCallback((e: React.TouchEvent) => {
     if (e.touches.length < 2) {
       touchStateRef.current.isGesturing = false;
+      touchStateRef.current.isRotatingPart = false;
+      touchStateRef.current.rotatingPartId = null;
     }
   }, []);
 
@@ -813,11 +878,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                   />
                 </svg>
                 
-                {/* Rotation handle */}
+                {/* Rotation handle - visible on non-touch, hidden on touch */}
                 <div
                   className={cn(
                     "absolute w-8 h-8 rounded-full border-2 border-yellow-400 bg-white shadow-lg cursor-grab active:cursor-grabbing",
                     "flex items-center justify-center text-yellow-600 hover:bg-yellow-50 transition-colors",
+                    "hidden md:flex", // Hide on mobile/tablet - use two-finger gesture instead
                     isRotating && "bg-yellow-100 scale-110"
                   )}
                   style={{
@@ -826,6 +892,23 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                   }}
                 >
                   <span className="text-sm">↻</span>
+                </div>
+                
+                {/* Touch rotation hint - only visible on touch devices when selected */}
+                <div
+                  className={cn(
+                    "absolute flex md:hidden items-center gap-1 bg-yellow-400/90 text-yellow-900 text-xs px-2 py-1 rounded-full shadow-lg pointer-events-none",
+                    "animate-pulse"
+                  )}
+                  style={{
+                    left: part.x - 50,
+                    top: part.y - (part.partDef.isCircle && part.partDef.radius 
+                      ? part.partDef.radius + 30 
+                      : part.partDef.height / 2 + 30)
+                  }}
+                >
+                  <span>👆👆</span>
+                  <span>Rotera</span>
                 </div>
                 
                 {/* Angle indicator */}
