@@ -13,6 +13,8 @@ import {
   Music2,
   Home,
   Settings,
+  Undo2,
+  Redo2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -34,6 +36,12 @@ interface ResponsiveToolbarProps {
   status: 'idle' | 'playing' | 'paused' | 'won' | 'lost';
   simulationSpeed: number;
   canClear: boolean;
+  
+  // Undo/Redo
+  canUndo?: boolean;
+  canRedo?: boolean;
+  onUndo?: () => void;
+  onRedo?: () => void;
   
   // Audio
   soundEnabled: boolean;
@@ -62,6 +70,10 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
   status,
   simulationSpeed,
   canClear,
+  canUndo = false,
+  canRedo = false,
+  onUndo,
+  onRedo,
   soundEnabled,
   musicEnabled,
   onPlay,
@@ -155,6 +167,30 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
               className="h-10 w-10 border-destructive/50 text-destructive"
             >
               <Trash2 className="h-5 w-5" />
+            </Button>
+          )}
+
+          {/* Undo/Redo for compact */}
+          {isEditing && onUndo && (
+            <Button
+              onClick={onUndo}
+              size="icon"
+              variant="ghost"
+              disabled={!canUndo}
+              className="h-10 w-10"
+            >
+              <Undo2 className="h-5 w-5" />
+            </Button>
+          )}
+          {isEditing && onRedo && (
+            <Button
+              onClick={onRedo}
+              size="icon"
+              variant="ghost"
+              disabled={!canRedo}
+              className="h-10 w-10"
+            >
+              <Redo2 className="h-5 w-5" />
             </Button>
           )}
         </div>
@@ -265,6 +301,32 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
           <Trash2 className="h-4 w-4" />
           Clear
         </Button>
+      )}
+
+      {/* Undo/Redo */}
+      {isEditing && (
+        <div className="flex items-center gap-1 ml-2 border-l border-border pl-3">
+          <Button
+            onClick={onUndo}
+            size="icon"
+            variant="ghost"
+            disabled={!canUndo}
+            className="h-8 w-8"
+            title="Undo (Ctrl+Z)"
+          >
+            <Undo2 className="h-4 w-4" />
+          </Button>
+          <Button
+            onClick={onRedo}
+            size="icon"
+            variant="ghost"
+            disabled={!canRedo}
+            className="h-8 w-8"
+            title="Redo (Ctrl+Y)"
+          >
+            <Redo2 className="h-4 w-4" />
+          </Button>
+        </div>
       )}
 
       {/* Speed Slider */}
