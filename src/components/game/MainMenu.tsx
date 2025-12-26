@@ -117,6 +117,11 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         <p className="text-white/60 text-sm mt-8">
           Drag parts • Build machines • Solve puzzles!
         </p>
+
+        {/* Creator credit */}
+        <p className="text-white/40 text-xs mt-6">
+          Created by <a href="https://twitter.com/magnusfroste" target="_blank" rel="noopener noreferrer" className="hover:text-white/60 transition-colors">@magnusfroste</a>
+        </p>
       </div>
 
       {/* Level Selector Modal */}
