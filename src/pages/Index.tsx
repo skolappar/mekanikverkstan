@@ -4,6 +4,7 @@ import { useGameSounds } from '@/hooks/useGameSounds';
 import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
 import { useTouchDrag } from '@/hooks/useTouchDrag';
 import { useResponsive } from '@/hooks/useResponsive';
+import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import { MainMenu } from '@/components/game/MainMenu';
 import { GameCanvas } from '@/components/game/GameCanvas';
 import { PartsSidebar } from '@/components/game/PartsSidebar';
@@ -26,6 +27,7 @@ const Index = () => {
   useBackgroundMusic(gameState.musicEnabled, isGameRunning);
   const { dragState, startDrag, endDrag, cancelDrag } = useTouchDrag();
   const { isTablet, isMobile, isDesktop, isTouchDevice } = useResponsive();
+  const { vibrateOnDrop, vibrateOnSelect, vibrateOnSuccess } = useHapticFeedback();
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const [showHints, setShowHints] = useState(false);
   const [showWin, setShowWin] = useState(false);
@@ -94,7 +96,8 @@ const Index = () => {
   const handleDropPart = useCallback((partDef: PartDefinition, x: number, y: number) => {
     gameState.addPart(partDef, x, y);
     playSound('drop');
-  }, [gameState, playSound]);
+    vibrateOnDrop();
+  }, [gameState, playSound, vibrateOnDrop]);
 
   // Handle touch drag from sidebar/tray
   const handleTouchDragStart = useCallback((part: PartDefinition, x: number, y: number) => {
@@ -128,6 +131,7 @@ const Index = () => {
           if (newCaughtParts.size >= requiredCatches) {
             setTimeout(() => {
               playSound('victory');
+              vibrateOnSuccess();
               setEarnedStars(1);
               setShowWin(true);
               gameState.completeLevel(1);
@@ -139,7 +143,7 @@ const Index = () => {
       return newCaughtParts;
     });
     playSound('pop');
-  }, [gameState, playSound]);
+  }, [gameState, playSound, vibrateOnSuccess]);
 
   const handleCollision = useCallback((velocity: number) => {
     if (velocity > 6) {
