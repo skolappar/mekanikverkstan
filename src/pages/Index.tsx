@@ -3,9 +3,12 @@ import { useGameState, PlacedPart } from '@/hooks/useGameState';
 import { useGameSounds } from '@/hooks/useGameSounds';
 import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
 import { useTouchDrag } from '@/hooks/useTouchDrag';
+import { useResponsive } from '@/hooks/useResponsive';
 import { MainMenu } from '@/components/game/MainMenu';
 import { GameCanvas } from '@/components/game/GameCanvas';
 import { PartsSidebar } from '@/components/game/PartsSidebar';
+import { MobilePartsTray } from '@/components/game/MobilePartsTray';
+import { ResponsiveToolbar } from '@/components/game/ResponsiveToolbar';
 import { TutorialOverlay } from '@/components/game/TutorialOverlay';
 import { HintsDialog } from '@/components/game/HintsDialog';
 import { WinDialog } from '@/components/game/WinDialog';
@@ -14,9 +17,6 @@ import { PartThumbnail } from '@/components/game/PartThumbnail';
 import { getLevelById } from '@/lib/levels';
 import { toast } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
-import { Play, Pause, RotateCcw, Trash2, Lightbulb, Volume2, VolumeX, Music, Music2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const Index = () => {
@@ -25,23 +25,26 @@ const Index = () => {
   const isGameRunning = gameState.status === 'running';
   useBackgroundMusic(gameState.musicEnabled, isGameRunning);
   const { dragState, startDrag, endDrag, cancelDrag } = useTouchDrag();
+  const { isTablet, isMobile, isDesktop, isTouchDevice } = useResponsive();
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const [showHints, setShowHints] = useState(false);
   const [showWin, setShowWin] = useState(false);
   const [earnedStars, setEarnedStars] = useState(1);
   const [caughtParts, setCaughtParts] = useState<Set<string>>(new Set());
 
-  // Get canvas dimensions - fills available space
+  // Responsive canvas dimensions
   const getCanvasDimensions = () => {
-    const sidebarWidth = 224; // w-56 = 14rem = 224px
-    const padding = 32;
-    const toolbarHeight = 48;
+    const isCompact = isTablet || isMobile;
+    const sidebarWidth = isCompact ? 0 : 224;
+    const bottomTrayHeight = isCompact ? 96 : 0;
+    const toolbarHeight = isCompact ? 56 : 48;
+    const padding = isCompact ? 8 : 32;
     
     const availableWidth = window.innerWidth - sidebarWidth - padding * 2;
-    const availableHeight = window.innerHeight - toolbarHeight - padding * 2;
+    const availableHeight = window.innerHeight - toolbarHeight - bottomTrayHeight - padding * 2;
     
     const aspectRatio = 4 / 3;
-    let width = Math.min(availableWidth, 1100);
+    let width = Math.min(availableWidth, isCompact ? 900 : 1100);
     let height = width / aspectRatio;
     
     if (height > availableHeight) {
@@ -49,7 +52,13 @@ const Index = () => {
       width = height * aspectRatio;
     }
     
-    return { width: Math.max(600, Math.floor(width)), height: Math.max(400, Math.floor(height)) };
+    const minWidth = isMobile ? 300 : isTablet ? 500 : 600;
+    const minHeight = isMobile ? 200 : isTablet ? 350 : 400;
+    
+    return { 
+      width: Math.max(minWidth, Math.floor(width)), 
+      height: Math.max(minHeight, Math.floor(height)) 
+    };
   };
 
   const [canvasSize, setCanvasSize] = useState(getCanvasDimensions());
@@ -57,8 +66,9 @@ const Index = () => {
   useEffect(() => {
     const handleResize = () => setCanvasSize(getCanvasDimensions());
     window.addEventListener('resize', handleResize);
+    handleResize(); // Recalculate on responsive changes
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [isTablet, isMobile]);
 
   // Check URL for shared contraption
   useEffect(() => {
@@ -86,7 +96,7 @@ const Index = () => {
     playSound('drop');
   }, [gameState, playSound]);
 
-  // Handle touch drag from sidebar
+  // Handle touch drag from sidebar/tray
   const handleTouchDragStart = useCallback((part: PartDefinition, x: number, y: number) => {
     startDrag(part, x, y);
   }, [startDrag]);
@@ -102,7 +112,6 @@ const Index = () => {
     const x = state.position.x - rect.left;
     const y = state.position.y - rect.top;
     
-    // Check if drop position is within canvas bounds
     if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
       handleDropPart(state.part, x, y);
     }
@@ -168,6 +177,7 @@ const Index = () => {
   const status = gameState.status === 'editing' ? 'idle' : gameState.status === 'running' ? 'playing' : gameState.status;
   const isEditing = gameState.status === 'editing';
   const canClear = gameState.placedParts.some(p => !p.isLocked);
+  const showCompactLayout = isTablet || isMobile;
 
   // Show menu
   if (gameState.mode === 'menu') {
@@ -185,148 +195,89 @@ const Index = () => {
     );
   }
 
-  // Game view with sidebar layout
+  // Game view with responsive layout
   return (
     <TooltipProvider>
-      <div className="h-screen bg-background flex">
-        {/* Left Sidebar with Parts */}
-        <PartsSidebar
-          availableParts={gameState.currentLevel?.availableParts}
-          partLimits={gameState.currentLevel?.partLimits}
-          usedParts={usedParts}
-          onSelectPart={(part) => handleDropPart(part, canvasSize.width / 2, canvasSize.height / 2)}
-          levelName={gameState.currentLevel?.name}
-          levelNumber={gameState.currentLevel?.id}
-          mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
-          onBack={gameState.goToMenu}
-          onTouchDragStart={handleTouchDragStart}
-        />
+      <div className="h-screen bg-background flex overflow-hidden">
+        {/* Desktop Sidebar */}
+        {!showCompactLayout && (
+          <PartsSidebar
+            availableParts={gameState.currentLevel?.availableParts}
+            partLimits={gameState.currentLevel?.partLimits}
+            usedParts={usedParts}
+            onSelectPart={(part) => handleDropPart(part, canvasSize.width / 2, canvasSize.height / 2)}
+            levelName={gameState.currentLevel?.name}
+            levelNumber={gameState.currentLevel?.id}
+            mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
+            onBack={gameState.goToMenu}
+            onTouchDragStart={handleTouchDragStart}
+          />
+        )}
 
         {/* Main content area */}
         <div className="flex-1 flex flex-col min-w-0">
-          {/* Compact Toolbar */}
-          <div className="h-12 bg-card/95 backdrop-blur-sm border-b border-border flex items-center px-4 gap-3">
-            {/* Game Controls */}
-            {status === 'idle' && (
-              <Button
-                onClick={() => { setCaughtParts(new Set()); gameState.startSimulation(); }}
-                size="sm"
-                className="bg-game-success hover:bg-game-success/90 text-primary-foreground gap-1.5"
-              >
-                <Play className="h-4 w-4" />
-                Start
-              </Button>
-            )}
-            
-            {status === 'playing' && (
-              <Button
-                onClick={gameState.pauseSimulation}
-                size="sm"
-                variant="secondary"
-                className="gap-1.5"
-              >
-                <Pause className="h-4 w-4" />
-                Pause
-              </Button>
-            )}
-            
-            {status === 'paused' && (
-              <Button
-                onClick={gameState.resumeSimulation}
-                size="sm"
-                className="bg-game-success hover:bg-game-success/90 text-primary-foreground gap-1.5"
-              >
-                <Play className="h-4 w-4" />
-                Resume
-              </Button>
-            )}
-
-            {(status === 'playing' || status === 'paused' || status === 'won' || status === 'lost') && (
-              <Button
-                onClick={() => { setCaughtParts(new Set()); gameState.stopSimulation(); }}
-                size="sm"
-                variant="outline"
-                className="gap-1.5 border-border"
-              >
-                <RotateCcw className="h-4 w-4" />
-                Reset
-              </Button>
-            )}
-
-            {isEditing && canClear && (
-              <Button
-                onClick={gameState.clearParts}
-                size="sm"
-                variant="outline"
-                className="gap-1.5 border-destructive/50 text-destructive hover:bg-destructive/10"
-              >
-                <Trash2 className="h-4 w-4" />
-                Clear
-              </Button>
-            )}
-
-            {/* Speed Slider */}
-            <div className="flex items-center gap-2 ml-2">
-              <span className="text-xs text-muted-foreground">Speed</span>
-              <Slider
-                value={[gameState.simulationSpeed]}
-                onValueChange={([value]) => gameState.setSimulationSpeed(value)}
-                min={0.25}
-                max={3}
-                step={0.25}
-                className="w-20"
-              />
-              <span className="text-xs text-muted-foreground w-6">
-                {gameState.simulationSpeed}x
-              </span>
-            </div>
-
-            <div className="flex-1" />
-
-            {/* Hints button */}
-            {gameState.mode === 'puzzle' && gameState.currentLevel?.hints && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setShowHints(true)}
-                className="h-8 w-8 text-primary hover:text-primary hover:bg-primary/10"
-              >
-                <Lightbulb className="h-4 w-4" />
-              </Button>
-            )}
-
-            {/* Sound controls */}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => gameState.setSoundEnabled(!gameState.soundEnabled)}
-              className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary"
-            >
-              {gameState.soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => gameState.setMusicEnabled(!gameState.musicEnabled)}
-              className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary"
-            >
-              {gameState.musicEnabled ? <Music className="h-4 w-4" /> : <Music2 className="h-4 w-4" />}
-            </Button>
-          </div>
+          {/* Responsive Toolbar */}
+          <ResponsiveToolbar
+            levelName={gameState.currentLevel?.name}
+            levelNumber={gameState.currentLevel?.id}
+            mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
+            onBack={gameState.goToMenu}
+            status={status}
+            simulationSpeed={gameState.simulationSpeed}
+            canClear={canClear}
+            soundEnabled={gameState.soundEnabled}
+            musicEnabled={gameState.musicEnabled}
+            onPlay={() => { setCaughtParts(new Set()); gameState.startSimulation(); }}
+            onPause={gameState.pauseSimulation}
+            onResume={gameState.resumeSimulation}
+            onReset={() => { setCaughtParts(new Set()); gameState.stopSimulation(); }}
+            onClear={gameState.clearParts}
+            onSpeedChange={gameState.setSimulationSpeed}
+            onToggleSound={() => gameState.setSoundEnabled(!gameState.soundEnabled)}
+            onToggleMusic={() => gameState.setMusicEnabled(!gameState.musicEnabled)}
+            onShowHints={gameState.mode === 'puzzle' && gameState.currentLevel?.hints ? () => setShowHints(true) : undefined}
+            isCompact={showCompactLayout}
+          />
 
           {/* Game Canvas */}
-          <div className="flex-1 p-4 overflow-hidden">
+          <div className={cn(
+            "flex-1 overflow-hidden flex items-center justify-center",
+            showCompactLayout ? "p-2 pb-28" : "p-4"
+          )}>
             <div className="relative group inline-block">
               {/* Outer metal frame */}
-              <div className="absolute -inset-3 metal-frame rounded-lg" />
+              <div className={cn(
+                "absolute metal-frame rounded-lg",
+                showCompactLayout ? "-inset-2" : "-inset-3"
+              )} />
               
-              {/* Screws in corners with rotation on hover */}
-              <div className="absolute -top-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90" />
-              <div className="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-75" />
-              <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-100" />
-              <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-150" />
+              {/* Screws in corners */}
+              <div className={cn(
+                "absolute rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90",
+                showCompactLayout 
+                  ? "-top-1 -left-1 w-2 h-2" 
+                  : "-top-1.5 -left-1.5 w-3 h-3"
+              )} />
+              <div className={cn(
+                "absolute rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-75",
+                showCompactLayout 
+                  ? "-top-1 -right-1 w-2 h-2" 
+                  : "-top-1.5 -right-1.5 w-3 h-3"
+              )} />
+              <div className={cn(
+                "absolute rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-100",
+                showCompactLayout 
+                  ? "-bottom-1 -left-1 w-2 h-2" 
+                  : "-bottom-1.5 -left-1.5 w-3 h-3"
+              )} />
+              <div className={cn(
+                "absolute rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-150",
+                showCompactLayout 
+                  ? "-bottom-1 -right-1 w-2 h-2" 
+                  : "-bottom-1.5 -right-1.5 w-3 h-3"
+              )} />
               
-              {/* Inner game area with blueprint grid */}
+              {/* Inner game area */}
               <div 
                 ref={canvasContainerRef}
                 className="canvas-container relative blueprint-grid rounded overflow-hidden"
@@ -355,6 +306,17 @@ const Index = () => {
             </div>
           </div>
 
+          {/* Mobile/Tablet Parts Tray */}
+          {showCompactLayout && (
+            <MobilePartsTray
+              availableParts={gameState.currentLevel?.availableParts}
+              partLimits={gameState.currentLevel?.partLimits}
+              usedParts={usedParts}
+              onSelectPart={(part) => handleDropPart(part, canvasSize.width / 2, canvasSize.height / 2)}
+              onTouchDragStart={handleTouchDragStart}
+            />
+          )}
+
           {/* Touch drag ghost indicator */}
           {dragState.isDragging && dragState.part && (
             <div 
@@ -364,8 +326,11 @@ const Index = () => {
                 top: dragState.position.y,
               }}
             >
-              <div className="p-2 bg-primary/20 rounded-lg border-2 border-primary">
-                <PartThumbnail part={dragState.part} size={48} />
+              <div className={cn(
+                "p-2 bg-primary/20 rounded-lg border-2 border-primary",
+                showCompactLayout && "p-1.5"
+              )}>
+                <PartThumbnail part={dragState.part} size={showCompactLayout ? 40 : 48} />
               </div>
             </div>
           )}
