@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useGameState, PlacedPart } from '@/hooks/useGameState';
 import { useGameSounds } from '@/hooks/useGameSounds';
+import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
 import { MainMenu } from '@/components/game/MainMenu';
 import { GameCanvas } from '@/components/game/GameCanvas';
 import { PartsSidebar } from '@/components/game/PartsSidebar';
@@ -19,6 +20,8 @@ import { cn } from '@/lib/utils';
 const Index = () => {
   const gameState = useGameState();
   const { playSound } = useGameSounds(gameState.soundEnabled);
+  const isGameRunning = gameState.status === 'running';
+  useBackgroundMusic(gameState.musicEnabled, isGameRunning);
   const [showHints, setShowHints] = useState(false);
   const [showWin, setShowWin] = useState(false);
   const [earnedStars, setEarnedStars] = useState(1);
