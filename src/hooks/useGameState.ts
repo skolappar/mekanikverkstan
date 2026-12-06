@@ -55,8 +55,9 @@ export function useGameState() {
   const [savedContraptions, setSavedContraptions] = useState<Contraption[]>([]);
   const [simulationSpeed, setSimulationSpeed] = useState(1);
   const [showTutorial, setShowTutorial] = useState(true);
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [musicEnabled, setMusicEnabled] = useState(true);
+  // Sound is opt-in (Skolappar): off until the child turns it on.
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [musicEnabled, setMusicEnabled] = useState(false);
 
   // Undo/Redo state
   const [undoStack, setUndoStack] = useState<HistoryEntry[]>([]);
@@ -97,8 +98,11 @@ export function useGameState() {
         if (data.progress) setProgress(data.progress);
         if (data.contraptions) setSavedContraptions(data.contraptions);
         if (data.showTutorial !== undefined) setShowTutorial(data.showTutorial);
-        if (data.soundEnabled !== undefined) setSoundEnabled(data.soundEnabled);
-        if (data.musicEnabled !== undefined) setMusicEnabled(data.musicEnabled);
+        // Only a choice the child made counts; older saves held the old "on" default.
+        if (data.audioOptIn === 1) {
+          if (data.soundEnabled !== undefined) setSoundEnabled(data.soundEnabled);
+          if (data.musicEnabled !== undefined) setMusicEnabled(data.musicEnabled);
+        }
       } catch (e) {
         console.error('Failed to load saved data:', e);
       }
@@ -112,7 +116,8 @@ export function useGameState() {
       contraptions: savedContraptions,
       showTutorial,
       soundEnabled,
-      musicEnabled
+      musicEnabled,
+      audioOptIn: 1
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }, [progress, savedContraptions, showTutorial, soundEnabled, musicEnabled]);

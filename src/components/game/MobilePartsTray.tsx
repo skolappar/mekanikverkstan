@@ -1,32 +1,32 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { PARTS, PartDefinition } from '@/lib/parts';
 import { cn } from '@/lib/utils';
 import { PartThumbnail } from './PartThumbnail';
-import { ChevronUp, ChevronDown } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 interface MobilePartsTrayProps {
   availableParts?: string[];
   partLimits?: Record<string, number>;
   usedParts?: Record<string, number>;
-  onSelectPart: (part: PartDefinition) => void;
+  /** Tap a part to pick it up; the next tap on the field puts it there. */
+  armedPartId?: string | null;
+  onArmPart: (part: PartDefinition) => void;
   onTouchDragStart?: (part: PartDefinition, x: number, y: number) => void;
 }
+
+/** Height of the tray without the bottom safe area – Index reserves this much under the field. */
+export const MOBILE_TRAY_HEIGHT = 112;
 
 export const MobilePartsTray: React.FC<MobilePartsTrayProps> = ({
   availableParts,
   partLimits,
   usedParts = {},
-  onSelectPart,
+  armedPartId,
+  onArmPart,
   onTouchDragStart,
 }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number; partId: string } | null>(null);
 
-  const filteredParts = PARTS.filter(part => {
-    if (availableParts && !availableParts.includes(part.id)) return false;
-    return true;
-  });
+  const filteredParts = PARTS.filter(part => !availableParts || availableParts.includes(part.id));
 
   const getPartCount = (partId: string) => {
     const used = usedParts[partId] || 0;
@@ -35,8 +35,7 @@ export const MobilePartsTray: React.FC<MobilePartsTrayProps> = ({
   };
 
   const handleDragStart = (e: React.DragEvent, part: PartDefinition) => {
-    const { remaining } = getPartCount(part.id);
-    if (remaining <= 0) {
+    if (getPartCount(part.id).remaining <= 0) {
       e.preventDefault();
       return;
     }
@@ -45,93 +44,69 @@ export const MobilePartsTray: React.FC<MobilePartsTrayProps> = ({
   };
 
   const handleTouchStart = (e: React.TouchEvent, part: PartDefinition) => {
-    const { remaining } = getPartCount(part.id);
-    if (remaining <= 0) return;
-    
+    if (getPartCount(part.id).remaining <= 0) return;
     const touch = e.touches[0];
     touchStartRef.current = { x: touch.clientX, y: touch.clientY, partId: part.id };
   };
 
+  // The tray scrolls sideways; pulling a part upwards starts a drag onto the field.
   const handleTouchMove = (e: React.TouchEvent, part: PartDefinition) => {
     if (!touchStartRef.current || touchStartRef.current.partId !== part.id) return;
-    
     const touch = e.touches[0];
-    const dx = touch.clientX - touchStartRef.current.x;
     const dy = touch.clientY - touchStartRef.current.y;
-    
-    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
-      if (onTouchDragStart) {
-        onTouchDragStart(part, touch.clientX, touch.clientY);
-      }
+    if (dy < -10) {
+      onTouchDragStart?.(part, touch.clientX, touch.clientY);
       touchStartRef.current = null;
     }
   };
 
-  const handleTouchEnd = () => {
-    touchStartRef.current = null;
-  };
-
   return (
-    <div className={cn(
-      "fixed bottom-0 left-0 right-0 bg-card/98 backdrop-blur-md border-t border-border z-40 transition-all duration-300",
-      isExpanded ? "h-48" : "h-24"
-    )}>
-      {/* Toggle button */}
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="absolute -top-8 left-1/2 -translate-x-1/2 h-8 px-4 bg-card border border-border border-b-0 rounded-t-lg"
-      >
-        {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
-        <span className="ml-1 text-xs">Delar</span>
-      </Button>
-
-      {/* Parts row */}
-      <div className="h-full overflow-x-auto overflow-y-hidden">
-        <div className={cn(
-          "flex gap-2 p-3 h-full",
-          isExpanded ? "flex-wrap content-start" : "flex-nowrap items-center"
-        )}>
+    <div
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur-sm"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
+      <div className="overflow-x-auto overflow-y-hidden overscroll-contain" style={{ height: MOBILE_TRAY_HEIGHT }}>
+        <div className="flex h-full w-max items-center gap-3 px-3">
           {filteredParts.map(part => {
             const { remaining, limit } = getPartCount(part.id);
             const isDisabled = remaining <= 0;
+            const isArmed = armedPartId === part.id;
 
             return (
-              <div
+              <button
                 key={part.id}
+                type="button"
                 draggable={!isDisabled}
-                onDragStart={(e) => handleDragStart(e, part)}
-                onTouchStart={(e) => handleTouchStart(e, part)}
-                onTouchMove={(e) => handleTouchMove(e, part)}
-                onTouchEnd={handleTouchEnd}
-                onClick={() => !isDisabled && onSelectPart(part)}
+                disabled={isDisabled}
+                aria-pressed={isArmed}
+                aria-label={`${part.name}${limit ? `, ${remaining} kvar` : ''}`}
+                onDragStart={e => handleDragStart(e, part)}
+                onTouchStart={e => handleTouchStart(e, part)}
+                onTouchMove={e => handleTouchMove(e, part)}
+                onTouchEnd={() => (touchStartRef.current = null)}
+                onClick={() => !isDisabled && onArmPart(part)}
                 className={cn(
-                  "flex-shrink-0 p-2 rounded-lg border-2 cursor-grab active:cursor-grabbing touch-none",
-                  "flex flex-col items-center gap-1",
-                  isExpanded ? "w-16" : "w-14",
+                  'part-card touch-pan-x flex h-[92px] w-[84px] shrink-0 flex-col items-center justify-center gap-1 rounded-btn border p-1.5',
                   isDisabled
-                    ? "opacity-40 cursor-not-allowed bg-muted/50 border-border"
-                    : "bg-secondary/50 border-border hover:border-primary hover:bg-secondary active:border-primary active:scale-95 transition-transform"
+                    ? 'cursor-not-allowed border-line bg-paper-sunken opacity-50'
+                    : isArmed
+                      ? 'border-teknik bg-teknik-wash shadow-[inset_0_0_0_2px_#16a34a]'
+                      : 'border-line bg-white shadow-skol1'
                 )}
               >
-                <div className="part-thumbnail">
-                  <PartThumbnail part={part} size={isExpanded ? 36 : 28} />
-                </div>
-                <span className="text-[9px] font-medium text-center leading-tight text-foreground/80 truncate w-full">
-                  {part.name}
-                </span>
+                <PartThumbnail part={part} size={32} />
+                <span className="w-full truncate text-center text-xs font-medium leading-tight text-ink">{part.name}</span>
                 {limit && (
-                  <span className={cn(
-                    "text-[8px] px-1 py-0.5 rounded-full font-medium",
-                    remaining > 0 
-                      ? "bg-game-success/20 text-game-success" 
-                      : "bg-destructive/20 text-destructive"
-                  )}>
-                    {remaining}/{limit}
+                  <span
+                    className={cn(
+                      'rounded-full px-1.5 text-xs font-semibold tabular-nums',
+                      remaining > 0 ? 'bg-teknik-wash text-teknik-deep' : 'bg-[#fdeceb] text-[#b91c1c]'
+                    )}
+                  >
+                    {remaining} kvar
                   </span>
                 )}
-              </div>
+              </button>
             );
           })}
         </div>

@@ -1,12 +1,14 @@
-# Uppfinnarlabbet
+# Mekanikverkstan
 
 > Ett gratis fysikspel på svenska där elever bygger kedjereaktioner – maskiner där en sak sätter igång nästa – med bollar, ramper, kugghjul, dominobrickor och mer.
 
-Uppfinnarlabbet är ett pusselspel i webbläsaren för åk 3–6, inspirerat av "The Incredible Machine" och Rube Goldberg-maskiner. Eleven placerar delar som bollar, ramper, dominobrickor, fläktar, fjädrar och dynamit på en spelplan och startar sedan en riktig fysiksimulering för att klara banans uppdrag: spräcka ballonger, trycka på knappar och få bollar i hinkar. Spelet fungerar på dator och surfplatta (dra och släpp, nyp för att zooma, vrid med två fingrar).
+Mekanikverkstan är ett pusselspel i webbläsaren för åk 3–6, inspirerat av Rube Goldberg-maskiner. Eleven placerar delar som bollar, ramper, gungbrädor, kugghjul, fläktar, fjädrar och dominobrickor på en spelplan och startar sedan en riktig fysiksimulering för att klara banans uppdrag: spräcka ballonger, trycka på knappar och få bollar i hinkar. Det tränar Teknik i Lgr22: mekanismer som överför och förstärker krafter, och att konstruera, pröva och ändra.
 
-Spelet har 20 banor i fyra svårighetsnivåer, upp till 3 stjärnor per bana, ett fritt byggläge, ljudeffekter och bakgrundsmusik. Det är släppt under MIT-licensen.
+Spelet fungerar på surfplatta, mobil och dator. En del kan dras ut på spelplanen eller placeras med två tryck (tryck på delen, tryck sedan där den ska stå); vrid och ta bort görs med knappar. Ljudet är av tills eleven slår på det.
+
+Spelet har 20 banor i fyra svårighetsnivåer, upp till 3 stjärnor per bana och ett fritt byggläge. Gratis, ingen inloggning, ingen reklam och ingen spårning; framsteg sparas bara i webbläsaren.
 
 ## Länkar
 
-- Spela: https://uppfinnarlabbet.skolappar.org/
-- Finns på Skolappar: https://www.skolappar.org
+- Spela: https://mekanikverkstan.skolappar.org/
+- Fler skolappar: https://www.skolappar.com

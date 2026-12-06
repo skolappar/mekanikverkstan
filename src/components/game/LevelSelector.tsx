@@ -1,10 +1,8 @@
 import React from 'react';
 import { LEVELS, Level, DIFFICULTY_LABELS } from '@/lib/levels';
 import { GameProgress } from '@/hooks/useGameState';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { Lock, Star, ChevronRight } from 'lucide-react';
+import { Lock, Star, X, Check } from 'lucide-react';
 
 interface LevelSelectorProps {
   progress: GameProgress;
@@ -12,150 +10,107 @@ interface LevelSelectorProps {
   onClose: () => void;
 }
 
-export const LevelSelector: React.FC<LevelSelectorProps> = ({
-  progress,
-  onSelectLevel,
-  onClose
-}) => {
-  const difficulties: Level['difficulty'][] = ['easy', 'medium', 'hard', 'expert'];
+const DIFFICULTIES: Level['difficulty'][] = ['easy', 'medium', 'hard', 'expert'];
 
-  const getLevelsByDifficulty = (difficulty: Level['difficulty']) => {
-    return LEVELS.filter(l => l.difficulty === difficulty);
-  };
-
-  const isLevelUnlocked = (levelId: number) => {
-    if (levelId === 1) return true;
-    return progress.completedLevels.includes(levelId - 1);
-  };
-
-  const getDifficultyStyle = (difficulty: string) => {
-    switch (difficulty) {
-      case 'easy':
-        return { bg: 'from-green-400 to-green-600', text: 'text-green-700', icon: '🌱' };
-      case 'medium':
-        return { bg: 'from-yellow-400 to-orange-500', text: 'text-yellow-700', icon: '⚡' };
-      case 'hard':
-        return { bg: 'from-orange-500 to-red-500', text: 'text-orange-700', icon: '🔥' };
-      case 'expert':
-        return { bg: 'from-purple-500 to-pink-600', text: 'text-purple-700', icon: '💎' };
-      default:
-        return { bg: 'from-gray-400 to-gray-600', text: 'text-gray-700', icon: '❓' };
-    }
-  };
+export const LevelSelector: React.FC<LevelSelectorProps> = ({ progress, onSelectLevel, onClose }) => {
+  const isLevelUnlocked = (levelId: number) =>
+    levelId === 1 || progress.completedLevels.includes(levelId - 1);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
-        {/* Header */}
-        <div className="p-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-3xl font-bold">🎮 Välj bana</h2>
-              <p className="text-white/80 mt-1">
-                {progress.completedLevels.length} av {LEVELS.length} banor klarade
-              </p>
-            </div>
-            <Button
-              onClick={onClose}
-              variant="ghost"
-              size="lg"
-              className="text-white hover:bg-white/20"
-            >
-              ✕
-            </Button>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(20_24_31/0.4)] p-3"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Välj bana"
+      onClick={onClose}
+    >
+      <div
+        className="skol-card flex max-h-[calc(100dvh-24px)] w-full max-w-4xl flex-col overflow-hidden bg-paper"
+        onClick={e => e.stopPropagation()}
+      >
+        <header className="flex items-center gap-3 border-b border-line bg-white px-5 py-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-2xl font-bold tracking-tight text-ink">Välj bana</h2>
+            <p className="text-sm text-ink-muted tabular-nums">
+              {progress.completedLevels.length} av {LEVELS.length} banor klara
+            </p>
           </div>
-        </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Stäng"
+            className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-btn text-ink-muted hover:bg-paper-sunken touch-manipulation"
+          >
+            <X className="h-6 w-6" />
+          </button>
+        </header>
 
-        {/* Level Grid */}
-        <ScrollArea className="p-6 max-h-[calc(90vh-120px)]">
-          <div className="space-y-8">
-            {difficulties.map(difficulty => {
-              const levels = getLevelsByDifficulty(difficulty);
-              const style = getDifficultyStyle(difficulty);
-
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+          <div className="space-y-6">
+            {DIFFICULTIES.map(difficulty => {
+              const levels = LEVELS.filter(l => l.difficulty === difficulty);
               return (
-                <div key={difficulty}>
-                  {/* Difficulty Header */}
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className={cn(
-                      "px-4 py-2 rounded-full bg-gradient-to-r text-white font-bold",
-                      style.bg
-                    )}>
-                      {style.icon} {DIFFICULTY_LABELS[difficulty]}
-                    </div>
-                    <div className="flex-1 h-px bg-border" />
+                <section key={difficulty}>
+                  <div className="mb-3 flex items-center gap-3">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                      {DIFFICULTY_LABELS[difficulty]}
+                    </h3>
+                    <div className="h-px flex-1 bg-line" />
                   </div>
 
-                  {/* Levels Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                     {levels.map(level => {
-                      const isUnlocked = isLevelUnlocked(level.id);
+                      const unlocked = isLevelUnlocked(level.id);
                       const stars = progress.starRatings[level.id] || 0;
-                      const isCompleted = progress.completedLevels.includes(level.id);
+                      const done = progress.completedLevels.includes(level.id);
 
                       return (
                         <button
                           key={level.id}
-                          onClick={() => isUnlocked && onSelectLevel(level.id)}
-                          disabled={!isUnlocked}
+                          type="button"
+                          onClick={() => unlocked && onSelectLevel(level.id)}
+                          disabled={!unlocked}
+                          aria-label={unlocked ? `Bana ${level.id}: ${level.name}` : `Bana ${level.id} är låst – klara bana ${level.id - 1} först`}
                           className={cn(
-                            "relative p-4 rounded-xl border-2 transition-all",
-                            "flex flex-col items-center gap-2",
-                            isUnlocked
-                              ? "bg-white hover:scale-105 hover:shadow-lg cursor-pointer border-border hover:border-primary"
-                              : "bg-muted/50 cursor-not-allowed border-transparent"
+                            'relative flex min-h-[112px] flex-col items-center justify-center gap-1.5 rounded-btn p-3 text-center touch-manipulation',
+                            unlocked
+                              ? 'border border-line bg-white shadow-skol1 hover:border-teknik/50'
+                              : 'cursor-not-allowed bg-paper-sunken text-ink-muted'
                           )}
                         >
-                          {/* Level Number */}
-                          <div className={cn(
-                            "w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold",
-                            isUnlocked
-                              ? `bg-gradient-to-br ${style.bg} text-white`
-                              : "bg-muted text-muted-foreground"
-                          )}>
-                            {isUnlocked ? level.id : <Lock className="w-5 h-5" />}
-                          </div>
-
-                          {/* Level Name */}
-                          <span className={cn(
-                            "text-sm font-medium text-center leading-tight",
-                            !isUnlocked && "text-muted-foreground"
-                          )}>
-                            {level.name}
+                          <span
+                            className={cn(
+                              'grid h-11 w-11 place-items-center rounded-full text-lg font-bold tabular-nums',
+                              unlocked ? (done ? 'bg-teknik text-white' : 'bg-teknik-wash text-teknik-deep') : 'bg-white/70'
+                            )}
+                          >
+                            {unlocked ? level.id : <Lock className="h-5 w-5" />}
                           </span>
-
-                          {/* Stars */}
-                          {isCompleted && (
-                            <div className="flex gap-0.5">
+                          <span className="text-[15px] font-medium leading-tight">{level.name}</span>
+                          {done && (
+                            <span className="flex gap-0.5" aria-label={`${stars} av 3 stjärnor`}>
                               {[1, 2, 3].map(s => (
                                 <Star
                                   key={s}
-                                  className={cn(
-                                    "w-4 h-4",
-                                    s <= stars
-                                      ? "text-yellow-400 fill-yellow-400"
-                                      : "text-gray-300"
-                                  )}
+                                  className={cn('h-4 w-4', s <= stars ? 'fill-[#f0a500] text-[#f0a500]' : 'text-line')}
                                 />
                               ))}
-                            </div>
+                            </span>
                           )}
-
-                          {/* Completed Badge */}
-                          {isCompleted && (
-                            <div className="absolute -top-1 -right-1 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
-                              <span className="text-white text-xs">✓</span>
-                            </div>
+                          {done && (
+                            <span className="absolute right-2 top-2 text-teknik" aria-hidden="true">
+                              <Check className="h-5 w-5" />
+                            </span>
                           )}
                         </button>
                       );
                     })}
                   </div>
-                </div>
+                </section>
               );
             })}
           </div>
-        </ScrollArea>
+        </div>
       </div>
     </div>
   );

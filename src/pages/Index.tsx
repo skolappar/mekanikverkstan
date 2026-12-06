@@ -8,8 +8,8 @@ import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import { MainMenu } from '@/components/game/MainMenu';
 import { GameCanvas } from '@/components/game/GameCanvas';
 import { PartsSidebar } from '@/components/game/PartsSidebar';
-import { MobilePartsTray } from '@/components/game/MobilePartsTray';
-import { ResponsiveToolbar } from '@/components/game/ResponsiveToolbar';
+import { MobilePartsTray, MOBILE_TRAY_HEIGHT } from '@/components/game/MobilePartsTray';
+import { ResponsiveToolbar, TOOLBAR_HEIGHT } from '@/components/game/ResponsiveToolbar';
 import { TutorialOverlay } from '@/components/game/TutorialOverlay';
 import { HintsDialog } from '@/components/game/HintsDialog';
 import { WinDialog } from '@/components/game/WinDialog';
@@ -19,6 +19,13 @@ import { getLevelById } from '@/lib/levels';
 import { toast } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { RotateCcw, RotateCw, Trash2, X, Hand } from 'lucide-react';
+
+// The field has one logical size (the levels are laid out in it) and is scaled to fit the screen.
+const FIELD_W = 800;
+const FIELD_H = 600;
+const ACTION_ROW = 68; // room under the field for the rotate/remove row and the "tap the field" help
+const ROTATE_STEP = 15;
 
 const Index = () => {
   const gameState = useGameState();
@@ -34,41 +41,25 @@ const Index = () => {
   const [earnedStars, setEarnedStars] = useState(1);
   const [caughtParts, setCaughtParts] = useState<Set<string>>(new Set());
 
-  // Responsive canvas dimensions
-  const getCanvasDimensions = () => {
-    const isCompact = isTablet || isMobile;
-    const sidebarWidth = isCompact ? 0 : 224;
-    const bottomTrayHeight = isCompact ? 96 : 0;
-    const toolbarHeight = isCompact ? 56 : 48;
-    const padding = isCompact ? 8 : 32;
-    
+  const [armedPart, setArmedPart] = useState<PartDefinition | null>(null);
+
+  // How large the field can be drawn on this screen
+  const getFieldScale = () => {
+    const isCompact = window.innerWidth < 1024;
+    const sidebarWidth = isCompact ? 0 : 240;
+    const trayHeight = isCompact ? MOBILE_TRAY_HEIGHT + 8 : 0;
+    const padding = isCompact ? 8 : 16;
     const availableWidth = window.innerWidth - sidebarWidth - padding * 2;
-    const availableHeight = window.innerHeight - toolbarHeight - bottomTrayHeight - padding * 2;
-    
-    const aspectRatio = 4 / 3;
-    let width = Math.min(availableWidth, isCompact ? 900 : 1100);
-    let height = width / aspectRatio;
-    
-    if (height > availableHeight) {
-      height = availableHeight;
-      width = height * aspectRatio;
-    }
-    
-    const minWidth = isMobile ? 300 : isTablet ? 500 : 600;
-    const minHeight = isMobile ? 200 : isTablet ? 350 : 400;
-    
-    return { 
-      width: Math.max(minWidth, Math.floor(width)), 
-      height: Math.max(minHeight, Math.floor(height)) 
-    };
+    const availableHeight = window.innerHeight - TOOLBAR_HEIGHT - trayHeight - ACTION_ROW - padding * 2;
+    return Math.max(0.3, Math.min(availableWidth / FIELD_W, availableHeight / FIELD_H, 1.4));
   };
 
-  const [canvasSize, setCanvasSize] = useState(getCanvasDimensions());
+  const [fieldScale, setFieldScale] = useState(getFieldScale);
 
   useEffect(() => {
-    const handleResize = () => setCanvasSize(getCanvasDimensions());
+    const handleResize = () => setFieldScale(getFieldScale());
     window.addEventListener('resize', handleResize);
-    handleResize(); // Recalculate on responsive changes
+    handleResize();
     return () => window.removeEventListener('resize', handleResize);
   }, [isTablet, isMobile]);
 
@@ -90,6 +81,8 @@ const Index = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Only handle when in editing mode
       if (gameState.status !== 'editing') return;
+
+      if (e.key === 'Escape') setArmedPart(null);
       
       // Undo: Ctrl+Z or Cmd+Z
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
@@ -126,6 +119,24 @@ const Index = () => {
     vibrateOnDrop();
   }, [gameState, playSound, vibrateOnDrop]);
 
+  // Tap alternative to drag-and-drop: tap a part, then tap the field where it should go.
+  const handleArmPart = useCallback((part: PartDefinition) => {
+    if (gameState.status !== 'editing') return;
+    setArmedPart(prev => (prev?.id === part.id ? null : part));
+    gameState.setSelectedPartId(null);
+    vibrateOnSelect();
+  }, [gameState, vibrateOnSelect]);
+
+  const handlePlaceArmed = useCallback((x: number, y: number) => {
+    if (!armedPart) return;
+    handleDropPart(armedPart, x, y);
+    setArmedPart(null);
+  }, [armedPart, handleDropPart]);
+
+  useEffect(() => {
+    if (gameState.status !== 'editing' || gameState.mode === 'menu') setArmedPart(null);
+  }, [gameState.status, gameState.mode]);
+
   // Handle touch drag from sidebar/tray
   const handleTouchDragStart = useCallback((part: PartDefinition, x: number, y: number) => {
     startDrag(part, x, y);
@@ -139,11 +150,12 @@ const Index = () => {
     if (!state.part || !canvasContainerRef.current) return;
     
     const rect = canvasContainerRef.current.getBoundingClientRect();
-    const x = state.position.x - rect.left;
-    const y = state.position.y - rect.top;
+    const x = (state.position.x - rect.left) * (FIELD_W / rect.width);
+    const y = (state.position.y - rect.top) * (FIELD_H / rect.height);
     
-    if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+    if (x >= 0 && x <= FIELD_W && y >= 0 && y <= FIELD_H) {
       handleDropPart(state.part, x, y);
+      setArmedPart(null);
     }
   }, [dragState.isDragging, dragState.part, endDrag, handleDropPart]);
 
@@ -226,17 +238,29 @@ const Index = () => {
     );
   }
 
+  const selectedPart = isEditing
+    ? gameState.placedParts.find(p => p.id === gameState.selectedPartId && !p.isLocked)
+    : undefined;
+  const fieldW = Math.round(FIELD_W * fieldScale);
+  const fieldH = Math.round(FIELD_H * fieldScale);
+
+  const rotateSelected = (delta: number) => {
+    if (!selectedPart) return;
+    gameState.updatePart(selectedPart.id, { angle: selectedPart.angle + delta });
+  };
+
   // Game view with responsive layout
   return (
     <TooltipProvider>
-      <div className="h-screen bg-background flex overflow-hidden">
-        {/* Desktop Sidebar */}
+      <div className="flex h-[100dvh] overflow-hidden bg-paper text-ink">
+        {/* Parts box beside the field (iPad landscape and wider) */}
         {!showCompactLayout && (
           <PartsSidebar
             availableParts={gameState.currentLevel?.availableParts}
             partLimits={gameState.currentLevel?.partLimits}
             usedParts={usedParts}
-            onSelectPart={(part) => handleDropPart(part, canvasSize.width / 2, canvasSize.height / 2)}
+            armedPartId={armedPart?.id ?? null}
+            onArmPart={handleArmPart}
             levelName={gameState.currentLevel?.name}
             levelNumber={gameState.currentLevel?.id}
             mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
@@ -245,9 +269,7 @@ const Index = () => {
           />
         )}
 
-        {/* Main content area */}
-        <div className="flex-1 flex flex-col min-w-0">
-          {/* Responsive Toolbar */}
+        <div className="flex min-w-0 flex-1 flex-col">
           <ResponsiveToolbar
             levelName={gameState.currentLevel?.name}
             levelNumber={gameState.currentLevel?.id}
@@ -274,58 +296,27 @@ const Index = () => {
             isCompact={showCompactLayout}
           />
 
-          {/* Game Canvas */}
-          <div className={cn(
-            "flex-1 overflow-hidden flex items-center justify-center",
-            showCompactLayout ? "p-2 pb-28" : "p-4"
-          )}>
-            <div className="relative group inline-block">
-              {/* Outer metal frame */}
-              <div className={cn(
-                "absolute metal-frame rounded-lg",
-                showCompactLayout ? "-inset-2" : "-inset-3"
-              )} />
-              
-              {/* Screws in corners */}
-              <div className={cn(
-                "absolute rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90",
-                showCompactLayout 
-                  ? "-top-1 -left-1 w-2 h-2" 
-                  : "-top-1.5 -left-1.5 w-3 h-3"
-              )} />
-              <div className={cn(
-                "absolute rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-75",
-                showCompactLayout 
-                  ? "-top-1 -right-1 w-2 h-2" 
-                  : "-top-1.5 -right-1.5 w-3 h-3"
-              )} />
-              <div className={cn(
-                "absolute rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-100",
-                showCompactLayout 
-                  ? "-bottom-1 -left-1 w-2 h-2" 
-                  : "-bottom-1.5 -left-1.5 w-3 h-3"
-              )} />
-              <div className={cn(
-                "absolute rounded-full bg-gradient-to-br from-game-metal-light to-game-metal-dark shadow-inner z-10 transition-transform duration-500 group-hover:rotate-90 delay-150",
-                showCompactLayout 
-                  ? "-bottom-1 -right-1 w-2 h-2" 
-                  : "-bottom-1.5 -right-1.5 w-3 h-3"
-              )} />
-              
-              {/* Inner game area */}
-              <div 
+          {/* Field */}
+          <div
+            className={cn(
+              "flex flex-1 flex-col items-center justify-center overflow-hidden",
+              showCompactLayout ? "px-2 pt-2" : "p-4"
+            )}
+            style={showCompactLayout ? { paddingBottom: `calc(${MOBILE_TRAY_HEIGHT + 8}px + env(safe-area-inset-bottom))` } : undefined}
+          >
+            <div
+              className="relative shrink-0 overflow-hidden rounded-card border border-line bg-white shadow-skol2"
+              style={{ width: fieldW + 2, height: fieldH + 2 }}
+            >
+              <div
                 ref={canvasContainerRef}
-                className="canvas-container relative blueprint-grid rounded overflow-hidden"
-                style={{ 
-                  width: canvasSize.width, 
-                  height: canvasSize.height,
-                  backgroundColor: 'hsl(var(--game-surface))',
-                }}
+                className="absolute left-0 top-0 origin-top-left"
+                style={{ width: FIELD_W, height: FIELD_H, transform: `scale(${fieldScale})` }}
                 onTouchEnd={handleCanvasTouchEnd}
               >
                 <GameCanvas
-                  width={canvasSize.width}
-                  height={canvasSize.height}
+                  width={FIELD_W}
+                  height={FIELD_H}
                   placedParts={gameState.placedParts}
                   selectedPartId={gameState.selectedPartId}
                   status={gameState.status}
@@ -336,42 +327,94 @@ const Index = () => {
                   onDropPart={handleDropPart}
                   onBucketCatch={handleBucketCatch}
                   onCollision={handleCollision}
+                  armedPart={armedPart}
+                  onPlaceArmed={handlePlaceArmed}
                 />
               </div>
             </div>
+
+            {/* Under the field: what to do next, or buttons for the chosen part */}
+            <div className="flex w-full items-center justify-center px-1" style={{ minHeight: ACTION_ROW }}>
+              {armedPart ? (
+                <div className="flex max-w-full items-center gap-3 rounded-pill border border-teknik/40 bg-teknik-wash py-1 pl-4 pr-1 text-teknik-deep" role="status">
+                  <Hand className="h-5 w-5 shrink-0" />
+                  <span className="min-w-0 text-[15px] font-semibold leading-tight">
+                    Tryck på spelplanen där {armedPart.name.toLowerCase()} ska stå.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setArmedPart(null)}
+                    aria-label="Lägg tillbaka delen"
+                    className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full bg-white text-ink touch-manipulation"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+              ) : selectedPart ? (
+                <div className="flex items-center gap-3" role="group" aria-label={`Vald del: ${selectedPart.partDef.name}`}>
+                  <button
+                    type="button"
+                    onClick={() => rotateSelected(-ROTATE_STEP)}
+                    aria-label="Vrid åt vänster"
+                    className="flex min-h-[52px] min-w-[52px] items-center justify-center gap-2 rounded-btn border border-line bg-white px-3 font-semibold text-ink shadow-skol1 touch-manipulation sm:px-4"
+                  >
+                    <RotateCcw className="h-5 w-5" /><span className="hidden sm:inline">Vrid</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => rotateSelected(ROTATE_STEP)}
+                    aria-label="Vrid åt höger"
+                    className="flex min-h-[52px] min-w-[52px] items-center justify-center gap-2 rounded-btn border border-line bg-white px-3 font-semibold text-ink shadow-skol1 touch-manipulation sm:px-4"
+                  >
+                    <RotateCw className="h-5 w-5" /><span className="hidden sm:inline">Vrid</span>
+                  </button>
+                  <span className="min-w-[44px] text-center text-sm font-semibold text-ink-muted tabular-nums">
+                    {Math.round(((selectedPart.angle % 360) + 360) % 360)}°
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => gameState.removePart(selectedPart.id)}
+                    aria-label="Ta bort delen"
+                    className="flex min-h-[52px] min-w-[52px] items-center justify-center gap-2 rounded-btn border border-line bg-white px-3 font-semibold text-[#b91c1c] shadow-skol1 touch-manipulation sm:px-4"
+                  >
+                    <Trash2 className="h-5 w-5" /><span className="hidden sm:inline">Ta bort</span>
+                  </button>
+                </div>
+              ) : isEditing ? (
+                <p className="px-2 text-center text-[15px] text-ink-muted">
+                  {gameState.mode === 'puzzle' && gameState.currentLevel
+                    ? gameState.currentLevel.objectives[0]?.description + '. Tryck på en del och sedan på planen.'
+                    : 'Tryck på en del och sedan på planen.'}
+                </p>
+              ) : null}
+            </div>
           </div>
 
-          {/* Mobile/Tablet Parts Tray */}
+          {/* Parts box under the field (phones and iPad portrait) */}
           {showCompactLayout && (
             <MobilePartsTray
               availableParts={gameState.currentLevel?.availableParts}
               partLimits={gameState.currentLevel?.partLimits}
               usedParts={usedParts}
-              onSelectPart={(part) => handleDropPart(part, canvasSize.width / 2, canvasSize.height / 2)}
+              armedPartId={armedPart?.id ?? null}
+              onArmPart={handleArmPart}
               onTouchDragStart={handleTouchDragStart}
             />
           )}
 
-          {/* Touch drag ghost indicator */}
+          {/* Touch drag ghost */}
           {dragState.isDragging && dragState.part && (
-            <div 
-              className="fixed pointer-events-none z-50 opacity-75 transform -translate-x-1/2 -translate-y-1/2"
-              style={{
-                left: dragState.position.x,
-                top: dragState.position.y,
-              }}
+            <div
+              className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2"
+              style={{ left: dragState.position.x, top: dragState.position.y }}
             >
-              <div className={cn(
-                "p-2 bg-primary/20 rounded-lg border-2 border-primary",
-                showCompactLayout && "p-1.5"
-              )}>
-                <PartThumbnail part={dragState.part} size={showCompactLayout ? 40 : 48} />
+              <div className="rounded-btn border-2 border-teknik bg-white/90 p-2 shadow-skol2">
+                <PartThumbnail part={dragState.part} size={44} />
               </div>
             </div>
           )}
         </div>
 
-        {/* Hints Dialog */}
         {gameState.currentLevel && (
           <HintsDialog
             level={gameState.currentLevel}
@@ -380,7 +423,6 @@ const Index = () => {
           />
         )}
 
-        {/* Win Dialog */}
         {gameState.currentLevel && (
           <WinDialog
             level={gameState.currentLevel}

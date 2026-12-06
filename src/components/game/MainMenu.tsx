@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { GameProgress } from '@/hooks/useGameState';
 import { LEVELS } from '@/lib/levels';
 import { LevelSelector } from './LevelSelector';
-import { cn } from '@/lib/utils';
-import { Play, Wrench, Star, Trophy, Settings } from 'lucide-react';
+import { Play, Wrench, Star, Flag } from 'lucide-react';
 
 interface MainMenuProps {
   progress: GameProgress;
@@ -12,171 +10,98 @@ interface MainMenuProps {
   onStartSandbox: () => void;
 }
 
-export const MainMenu: React.FC<MainMenuProps> = ({
-  progress,
-  onStartPuzzle,
-  onStartSandbox
-}) => {
+export const MainMenu: React.FC<MainMenuProps> = ({ progress, onStartPuzzle, onStartSandbox }) => {
   const [showLevelSelector, setShowLevelSelector] = useState(false);
 
   const totalStars = Object.values(progress.starRatings).reduce((a, b) => a + b, 0);
   const maxStars = LEVELS.length * 3;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
-      {/* Animated Background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute animate-float"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${5 + Math.random() * 5}s`
-            }}
-          >
-            <span className="text-4xl opacity-20">
-              {['⚙️', '🔧', '🎈', '🏀', '⚡', '🚀'][i % 6]}
-            </span>
-          </div>
-        ))}
-      </div>
+    <div
+      className="flex min-h-[100dvh] flex-col items-center bg-paper px-5 text-ink"
+      style={{ paddingTop: 'max(20px, env(safe-area-inset-top))', paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}
+    >
+      <main className="flex w-full max-w-md flex-1 flex-col items-center justify-center py-6 text-center">
+        <img
+          src="/icon-192.png"
+          alt=""
+          width={72}
+          height={72}
+          className="h-[72px] w-[72px] rounded-[26%] shadow-skol2"
+        />
+        <h1 className="mt-4 text-[clamp(32px,6vw,44px)] font-bold leading-[1.05] tracking-[-0.025em]">
+          Mekanikverkstan
+        </h1>
+        <p className="mt-2 text-[17px] text-ink-muted">Bygg maskiner som startar varandra.</p>
 
-      <div className="relative z-10 text-center">
-        {/* Logo */}
-        <div className="mb-8">
-          <h1 className="text-6xl md:text-8xl font-black text-white drop-shadow-2xl mb-4">
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0s' }}>🔧</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.1s' }}>U</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.15s' }}>p</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.2s' }}>p</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.25s' }}>f</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.3s' }}>i</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.35s' }}>n</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.4s' }}>n</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.45s' }}>a</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.5s' }}>r</span>
-          </h1>
-          <h2 className="text-3xl md:text-4xl font-bold text-white/90 drop-shadow-lg">
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.7s' }}>l</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.75s' }}>a</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.8s' }}>b</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.85s' }}>b</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.9s' }}>e</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.95s' }}>t</span>
-            <span className="mx-2">🧪</span>
-          </h2>
-          <p className="text-xl text-white/70 mt-4">
-            Bygg galna maskiner med riktig fysik!
-          </p>
-        </div>
-
-        {/* Stats */}
-        <div className="flex justify-center gap-6 mb-8">
-          <div className="bg-white/20 backdrop-blur-sm rounded-xl px-6 py-3 text-white">
-            <div className="flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-yellow-300" />
-              <span className="font-bold">{progress.completedLevels.length}</span>
-              <span className="text-white/70">/ {LEVELS.length}</span>
+        <div className="mt-6 grid w-full grid-cols-2 gap-3">
+          <div className="skol-card px-4 py-3">
+            <div className="flex items-center justify-center gap-2 text-xl font-semibold tabular-nums">
+              <Flag className="h-5 w-5 text-teknik" />
+              {progress.completedLevels.length}
+              <span className="text-base font-medium text-ink-muted">/ {LEVELS.length}</span>
             </div>
-            <p className="text-xs text-white/60">Banor</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Banor klara</p>
           </div>
-          <div className="bg-white/20 backdrop-blur-sm rounded-xl px-6 py-3 text-white">
-            <div className="flex items-center gap-2">
-              <Star className="w-5 h-5 text-yellow-300 fill-yellow-300" />
-              <span className="font-bold">{totalStars}</span>
-              <span className="text-white/70">/ {maxStars}</span>
+          <div className="skol-card px-4 py-3">
+            <div className="flex items-center justify-center gap-2 text-xl font-semibold tabular-nums">
+              <Star className="h-5 w-5 fill-[#f0a500] text-[#f0a500]" />
+              {totalStars}
+              <span className="text-base font-medium text-ink-muted">/ {maxStars}</span>
             </div>
-            <p className="text-xs text-white/60">Stjärnor</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Stjärnor</p>
           </div>
         </div>
 
-        {/* Menu Buttons */}
-        <div className="flex flex-col gap-4 max-w-sm mx-auto">
-          <Button
+        <div className="mt-6 flex w-full flex-col gap-3">
+          <button
+            type="button"
             onClick={() => setShowLevelSelector(true)}
-            size="lg"
-            className="w-full h-16 text-xl bg-gradient-to-r from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 shadow-xl hover:shadow-2xl transition-all hover:scale-105"
+            className="flex min-h-[64px] w-full items-center gap-4 rounded-btn bg-teknik px-5 text-left text-white shadow-skol2 touch-manipulation hover:bg-[#15913f]"
           >
-            <Play className="w-6 h-6 mr-3" />
-            Spela banor
-          </Button>
+            <Play className="h-7 w-7 shrink-0 fill-current" />
+            <span className="flex-1">
+              <span className="block text-lg font-semibold leading-tight">Spela banor</span>
+              <span className="block text-sm font-medium text-white/85">20 uppdrag, från lätt till svårt</span>
+            </span>
+          </button>
 
-          <Button
+          <button
+            type="button"
             onClick={onStartSandbox}
-            size="lg"
-            className="w-full h-16 text-xl bg-gradient-to-r from-orange-400 to-red-500 hover:from-orange-500 hover:to-red-600 shadow-xl hover:shadow-2xl transition-all hover:scale-105"
+            className="flex min-h-[64px] w-full items-center gap-4 rounded-btn border border-line bg-white px-5 text-left text-ink shadow-skol1 touch-manipulation hover:bg-paper-sunken"
           >
-            <Wrench className="w-6 h-6 mr-3" />
-            Fritt bygge
-          </Button>
+            <Wrench className="h-7 w-7 shrink-0 text-teknik" />
+            <span className="flex-1">
+              <span className="block text-lg font-semibold leading-tight">Fritt bygge</span>
+              <span className="block text-sm font-medium text-ink-muted">Bygg vad du vill med alla delar</span>
+            </span>
+          </button>
         </div>
 
-        {/* Instructions */}
-        <p className="text-white/60 text-sm mt-8">
-          Dra delar • Bygg maskiner • Lös uppdrag!
-        </p>
+        <p className="mt-6 text-[15px] text-ink-muted">Sätt ut delar · Starta maskinen · Klara uppdraget</p>
+      </main>
 
-        {/* Credits & Links */}
-        <div className="mt-8 space-y-2">
-          <p className="text-white/50 text-xs">
-            Finns på{' '}
-            <a 
-              href="https://www.skolappar.com" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="underline hover:text-white/70 transition-colors"
-            >
-              Skolappar.com
-            </a>
-          </p>
-          <p className="text-white/40 text-xs">
-            Skapad av{' '}
-            <a 
-              href="https://twitter.com/magnusfroste" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="hover:text-white/60 transition-colors"
-            >
-              @magnusfroste
-            </a>
-            {' '}•{' '}
-            <a 
-              href="https://github.com/magnusfroste/contraption-lab" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="hover:text-white/60 transition-colors"
-            >
-              MIT-licens
-            </a>
-          </p>
-        </div>
-      </div>
+      <footer className="text-center text-[13px] text-ink-muted">
+        Gratis · ingen inloggning · fungerar på iPad ·{' '}
+        <a
+          href="https://www.skolappar.com"
+          className="inline-flex min-h-[52px] items-center border-b border-transparent px-1 font-semibold text-ink-soft hover:border-ink-muted touch-manipulation"
+        >
+          skolappar.com
+        </a>
+      </footer>
 
-      {/* Level Selector Modal */}
       {showLevelSelector && (
         <LevelSelector
           progress={progress}
-          onSelectLevel={(id) => {
+          onSelectLevel={id => {
             onStartPuzzle(id);
             setShowLevelSelector(false);
           }}
           onClose={() => setShowLevelSelector(false)}
         />
       )}
-
-      {/* Floating animation keyframes */}
-      <style>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0) rotate(0deg); }
-          50% { transform: translateY(-20px) rotate(10deg); }
-        }
-        .animate-float {
-          animation: float 5s ease-in-out infinite;
-        }
-      `}</style>
     </div>
   );
 };

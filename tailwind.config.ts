@@ -13,7 +13,14 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['Fredoka', 'Nunito', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+      },
       colors: {
+        paper: { DEFAULT: "#faf7f2", sunken: "#f3eee6" },
+        ink: { DEFAULT: "#14181f", soft: "#2c3340", muted: "#5b6472" },
+        line: "#e7e2d9",
+        teknik: { DEFAULT: "#16a34a", deep: "#15773c", wash: "#dfedde" },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -70,10 +77,20 @@ export default {
         },
       },
       borderRadius: {
+        card: "24px",
+        btn: "16px",
+        pill: "999px",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      boxShadow: {
+        skol1: "0 1px 2px rgb(20 24 31 / 0.06)",
+        skol2: "0 10px 30px -14px rgb(20 24 31 / 0.28)",
+        press: "inset 0 2px 6px rgb(20 24 31 / 0.12)",
+      },
+      minWidth: { tap: "52px" },
+      minHeight: { tap: "52px" },
       keyframes: {
         "accordion-down": {
           from: {
@@ -91,19 +108,10 @@ export default {
             height: "0",
           },
         },
-        "pulse-glow": {
-          "0%, 100%": {
-            boxShadow: "0 0 5px hsl(var(--game-accent) / 0.5)",
-          },
-          "50%": {
-            boxShadow: "0 0 15px hsl(var(--game-accent) / 0.8)",
-          },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "pulse-glow": "pulse-glow 2s ease-in-out infinite",
       },
     },
   },

@@ -56,7 +56,7 @@ export const LEVELS: Level[] = [
     hints: [
       'Lägg en ramp under bollen',
       'Luta rampen mot hinken',
-      'Du kan vrida delar genom att dra i det runda handtaget'
+      'Tryck på rampen och vrid den med pilknapparna'
     ],
     stars: {
       one: 'Klara banan',

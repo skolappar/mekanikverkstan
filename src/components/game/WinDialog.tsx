@@ -1,13 +1,10 @@
 import React from 'react';
 import { Level } from '@/lib/levels';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { Star, Home, RotateCcw, ChevronRight } from 'lucide-react';
-import { CelebrationEffects } from './CelebrationEffects';
+import { Star, Home, RotateCcw, ChevronRight, Check } from 'lucide-react';
+
 interface WinDialogProps {
   level: Level;
   stars: number;
@@ -25,99 +22,72 @@ export const WinDialog: React.FC<WinDialogProps> = ({
   onNextLevel,
   onGoToMenu
 }) => {
+  const goals = [level.stars.one, level.stars.two, level.stars.three];
+
   return (
-    <>
-      <CelebrationEffects active={open} stars={stars} />
-      <Dialog open={open}>
-        <DialogContent className="max-w-md text-center [&>button]:hidden">
-        {/* Celebration Header */}
-        <div className="py-6">
-          <div className="text-6xl mb-4 animate-bounce">🎉</div>
-          <h2 className="text-3xl font-bold bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500 bg-clip-text text-transparent">
+    <Dialog open={open}>
+      <DialogContent className="max-w-md text-center [&>button]:hidden">
+        <div className="pt-2">
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-teknik-wash text-teknik-deep">
+            <Check className="h-9 w-9" strokeWidth={2.5} />
+          </div>
+          <DialogTitle className="mt-4 text-3xl font-bold tracking-tight text-ink">
             Banan är klar!
-          </h2>
-          <p className="text-muted-foreground mt-2">
-            Du klarade ”{level.name}”
-          </p>
+          </DialogTitle>
+          <DialogDescription className="mt-1 text-base text-ink-muted">
+            Din maskin klarade ”{level.name}”.
+          </DialogDescription>
         </div>
 
-        {/* Stars */}
-        <div className="flex justify-center gap-3 py-6">
+        <div className="flex justify-center gap-3" aria-label={`${stars} av 3 stjärnor`}>
           {[1, 2, 3].map(s => (
             <Star
               key={s}
-              className={cn(
-                "w-16 h-16 transition-all duration-500",
-                s <= stars
-                  ? "text-yellow-400 fill-yellow-400 animate-pulse"
-                  : "text-gray-200"
-              )}
-              style={{
-                animationDelay: `${s * 0.2}s`
-              }}
+              className={cn('h-12 w-12', s <= stars ? 'fill-[#f0a500] text-[#f0a500]' : 'text-line')}
             />
           ))}
         </div>
 
-        {/* Star Descriptions */}
-        <div className="space-y-2 py-4 text-sm">
-          <div className={cn(
-            "flex items-center gap-2 p-2 rounded-lg",
-            stars >= 1 ? "bg-green-50 text-green-700" : "text-muted-foreground"
-          )}>
-            <Star className={cn("w-4 h-4", stars >= 1 ? "fill-current" : "")} />
-            {level.stars.one}
-            {stars >= 1 && <span className="ml-auto">✓</span>}
-          </div>
-          <div className={cn(
-            "flex items-center gap-2 p-2 rounded-lg",
-            stars >= 2 ? "bg-green-50 text-green-700" : "text-muted-foreground"
-          )}>
-            <Star className={cn("w-4 h-4", stars >= 2 ? "fill-current" : "")} />
-            {level.stars.two}
-            {stars >= 2 && <span className="ml-auto">✓</span>}
-          </div>
-          <div className={cn(
-            "flex items-center gap-2 p-2 rounded-lg",
-            stars >= 3 ? "bg-green-50 text-green-700" : "text-muted-foreground"
-          )}>
-            <Star className={cn("w-4 h-4", stars >= 3 ? "fill-current" : "")} />
-            {level.stars.three}
-            {stars >= 3 && <span className="ml-auto">✓</span>}
-          </div>
-        </div>
+        <ul className="space-y-2 text-left text-[15px]">
+          {goals.map((goal, i) => {
+            const got = stars >= i + 1;
+            return (
+              <li
+                key={i}
+                className={cn(
+                  'flex items-center gap-3 rounded-btn px-3 py-2',
+                  got ? 'bg-[#e8f7ee] text-[#15803d]' : 'bg-paper-sunken text-ink-muted'
+                )}
+              >
+                <span className="flex shrink-0 gap-0.5" aria-hidden="true">
+                  {Array.from({ length: i + 1 }).map((_, k) => (
+                    <Star key={k} className={cn('h-4 w-4', got && 'fill-current')} />
+                  ))}
+                </span>
+                <span className="flex-1">{goal}</span>
+                {got && <Check className="h-5 w-5 shrink-0" />}
+              </li>
+            );
+          })}
+        </ul>
 
-        {/* Actions */}
-        <div className="flex flex-col gap-2 pt-4">
-          <Button
-            onClick={onNextLevel}
-            className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
-            size="lg"
-          >
+        <div className="flex flex-col gap-3 pt-2">
+          <Button onClick={onNextLevel} size="lg" className="w-full">
             Nästa bana
-            <ChevronRight className="w-5 h-5 ml-2" />
+            <ChevronRight />
           </Button>
-          <div className="flex gap-2">
-            <Button
-              onClick={onReplay}
-              variant="outline"
-              className="flex-1"
-            >
-              <RotateCcw className="w-4 h-4 mr-2" />
+          <div className="flex gap-3">
+            <Button onClick={onReplay} variant="outline" className="flex-1">
+              <RotateCcw />
               Spela igen
             </Button>
-            <Button
-              onClick={onGoToMenu}
-              variant="outline"
-              className="flex-1"
-            >
-              <Home className="w-4 h-4 mr-2" />
+            <Button onClick={onGoToMenu} variant="outline" className="flex-1">
+              <Home />
               Meny
             </Button>
           </div>
         </div>
-        </DialogContent>
-      </Dialog>
-    </>
+      </DialogContent>
+    </Dialog>
   );
 };

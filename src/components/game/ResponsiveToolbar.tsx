@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   Play,
   Pause,
@@ -10,44 +10,32 @@ import {
   Volume2,
   VolumeX,
   Music,
-  Music2,
   Home,
-  Settings,
   Undo2,
   Redo2,
+  MoreHorizontal,
+  Gauge,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
 
 interface ResponsiveToolbarProps {
-  // Navigation
   levelName?: string;
   levelNumber?: number;
   mode: 'puzzle' | 'sandbox';
   onBack: () => void;
-  
-  // Game state
+
   status: 'idle' | 'playing' | 'paused' | 'won' | 'lost';
   simulationSpeed: number;
   canClear: boolean;
-  
-  // Undo/Redo
+
   canUndo?: boolean;
   canRedo?: boolean;
   onUndo?: () => void;
   onRedo?: () => void;
-  
-  // Audio
+
   soundEnabled: boolean;
   musicEnabled: boolean;
-  
-  // Callbacks
+
   onPlay: () => void;
   onPause: () => void;
   onResume: () => void;
@@ -57,10 +45,18 @@ interface ResponsiveToolbarProps {
   onToggleSound: () => void;
   onToggleMusic: () => void;
   onShowHints?: () => void;
-  
-  // Responsive
+
   isCompact?: boolean;
 }
+
+/** Height of the toolbar; Index reserves this much above the field. */
+export const TOOLBAR_HEIGHT = 72;
+
+const SPEEDS: { value: number; label: string }[] = [
+  { value: 0.5, label: 'Långsamt' },
+  { value: 1, label: 'Normalt' },
+  { value: 2, label: 'Snabbt' },
+];
 
 export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
   levelName,
@@ -87,295 +83,185 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
   onShowHints,
   isCompact = false,
 }) => {
+  const [moreOpen, setMoreOpen] = useState(false);
   const isEditing = status === 'idle';
-  const isRunning = status === 'playing' || status === 'paused';
+  const isRunning = status !== 'idle';
 
-  // Compact toolbar for tablets
+  const runButton =
+    status === 'idle' ? (
+      <Button onClick={onPlay} aria-label="Starta maskinen" className={cn(isCompact ? 'w-[52px] px-0 sm:w-auto sm:px-5' : 'px-5')}>
+        <Play className="fill-current" />
+        <span className={cn(isCompact && 'hidden sm:inline')}>Starta</span>
+      </Button>
+    ) : status === 'playing' ? (
+      <Button onClick={onPause} variant="outline" aria-label="Pausa" className={cn(isCompact ? 'w-[52px] px-0 sm:w-auto sm:px-5' : 'px-5')}>
+        <Pause />
+        <span className={cn(isCompact && 'hidden sm:inline')}>Paus</span>
+      </Button>
+    ) : status === 'paused' ? (
+      <Button onClick={onResume} aria-label="Fortsätt" className={cn(isCompact ? 'w-[52px] px-0 sm:w-auto sm:px-5' : 'px-5')}>
+        <Play className="fill-current" />
+        <span className={cn(isCompact && 'hidden sm:inline')}>Fortsätt</span>
+      </Button>
+    ) : null;
+
+  const resetButton = isRunning && (
+    <Button onClick={onReset} variant="outline" aria-label="Börja om" className={cn(isCompact ? 'w-[52px] px-0 sm:w-auto sm:px-5' : 'px-5')}>
+      <RotateCcw />
+      <span className={cn(isCompact && 'hidden sm:inline')}>Börja om</span>
+    </Button>
+  );
+
+  const soundButton = (
+    <Button
+      onClick={onToggleSound}
+      variant="outline"
+      aria-pressed={soundEnabled}
+      aria-label={soundEnabled ? 'Ljud på – tryck för att stänga av' : 'Ljud av – tryck för att slå på'}
+      className={cn(isCompact ? 'w-[52px] px-0 sm:w-auto sm:px-4' : 'px-4', soundEnabled && 'border-teknik/50 bg-teknik-wash text-teknik-deep hover:bg-teknik-wash')}
+    >
+      {soundEnabled ? <Volume2 /> : <VolumeX />}
+      <span className={cn(isCompact && 'hidden sm:inline')}>{soundEnabled ? 'Ljud på' : 'Ljud av'}</span>
+    </Button>
+  );
+
+  const moreButton = (
+    <Button onClick={() => setMoreOpen(true)} variant="outline" size="icon" aria-label="Mer: fart, musik, ångra">
+      <MoreHorizontal />
+    </Button>
+  );
+
+  const moreDialog = (
+    <Dialog open={moreOpen} onOpenChange={setMoreOpen}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader className="pr-14 text-left">
+          <DialogTitle className="text-2xl font-bold text-ink">Mer</DialogTitle>
+          <DialogDescription className="text-ink-muted">Fart, ljud och verktyg.</DialogDescription>
+        </DialogHeader>
+
+        <section>
+          <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            <Gauge className="h-4 w-4" /> Fart
+          </h3>
+          <div className="grid grid-cols-3 gap-3">
+            {SPEEDS.map(s => (
+              <button
+                key={s.value}
+                type="button"
+                onClick={() => onSpeedChange(s.value)}
+                aria-pressed={simulationSpeed === s.value}
+                className={cn(
+                  'min-h-[52px] rounded-btn border text-[15px] font-semibold touch-manipulation',
+                  simulationSpeed === s.value ? 'border-teknik bg-teknik text-white' : 'border-line bg-white text-ink hover:bg-paper-sunken'
+                )}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="grid gap-3">
+          <Button variant="outline" onClick={onToggleSound} aria-pressed={soundEnabled} className="justify-start">
+            {soundEnabled ? <Volume2 /> : <VolumeX />}
+            {soundEnabled ? 'Ljud på' : 'Ljud av'}
+          </Button>
+          <Button variant="outline" onClick={onToggleMusic} aria-pressed={musicEnabled} className="justify-start">
+            <Music />
+            {musicEnabled ? 'Musik på' : 'Musik av'}
+          </Button>
+        </section>
+
+        {isEditing && (
+          <section className="grid grid-cols-2 gap-3">
+            <Button variant="outline" onClick={onUndo} disabled={!canUndo}>
+              <Undo2 /> Ångra
+            </Button>
+            <Button variant="outline" onClick={onRedo} disabled={!canRedo}>
+              <Redo2 /> Gör om
+            </Button>
+            {canClear && (
+              <Button
+                variant="outline"
+                onClick={() => { onClear(); setMoreOpen(false); }}
+                className="col-span-2 text-[#b91c1c] hover:bg-[#fdeceb]"
+              >
+                <Trash2 /> Ta bort alla dina delar
+              </Button>
+            )}
+          </section>
+        )}
+
+        {onShowHints && (
+          <Button variant="outline" onClick={() => { setMoreOpen(false); onShowHints(); }} className="justify-start">
+            <Lightbulb /> Visa tips
+          </Button>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+
   if (isCompact) {
     return (
-      <div className="h-14 bg-card/95 backdrop-blur-sm border-b border-border flex items-center px-3 gap-2">
-        {/* Back button */}
-        <Button
-          onClick={onBack}
-          variant="ghost"
-          size="icon"
-          className="h-10 w-10 shrink-0"
-        >
-          <Home className="w-5 h-5" />
+      <header className="flex shrink-0 items-center gap-3 border-b border-line bg-white px-3" style={{ height: TOOLBAR_HEIGHT }}>
+        <Button onClick={onBack} variant="ghost" size="icon" aria-label="Till menyn">
+          <Home />
         </Button>
 
-        {/* Level info */}
-        <div className="flex-1 min-w-0 px-2">
+        <div className="min-w-0 flex-1 text-[15px] font-semibold leading-tight text-ink">
           {mode === 'puzzle' && levelNumber ? (
-            <div className="text-sm font-semibold truncate">
-              Bana {levelNumber}: {levelName}
-            </div>
+            <>
+              <span className="block text-xs font-semibold uppercase tracking-wider text-ink-muted">Bana {levelNumber}</span>
+              <span className="block truncate">{levelName}</span>
+            </>
           ) : (
-            <div className="text-sm font-semibold">Fritt bygge</div>
+            <span className="block truncate">Fritt bygge</span>
           )}
         </div>
 
-        {/* Main game controls */}
-        <div className="flex items-center gap-1.5">
-          {status === 'idle' && (
-            <Button
-              onClick={onPlay}
-              size="icon"
-              className="h-10 w-10 bg-game-success hover:bg-game-success/90"
-            >
-              <Play className="h-5 w-5" />
-            </Button>
-          )}
-          
-          {status === 'playing' && (
-            <Button
-              onClick={onPause}
-              size="icon"
-              variant="secondary"
-              className="h-10 w-10"
-            >
-              <Pause className="h-5 w-5" />
-            </Button>
-          )}
-          
-          {status === 'paused' && (
-            <Button
-              onClick={onResume}
-              size="icon"
-              className="h-10 w-10 bg-game-success hover:bg-game-success/90"
-            >
-              <Play className="h-5 w-5" />
-            </Button>
-          )}
-
-          {isRunning && (
-            <Button
-              onClick={onReset}
-              size="icon"
-              variant="outline"
-              className="h-10 w-10"
-            >
-              <RotateCcw className="h-5 w-5" />
-            </Button>
-          )}
-
-          {isEditing && canClear && (
-            <Button
-              onClick={onClear}
-              size="icon"
-              variant="outline"
-              className="h-10 w-10 border-destructive/50 text-destructive"
-            >
-              <Trash2 className="h-5 w-5" />
-            </Button>
-          )}
-
-          {/* Undo/Redo for compact */}
-          {isEditing && onUndo && (
-            <Button
-              onClick={onUndo}
-              size="icon"
-              variant="ghost"
-              disabled={!canUndo}
-              className="h-10 w-10"
-            >
-              <Undo2 className="h-5 w-5" />
-            </Button>
-          )}
-          {isEditing && onRedo && (
-            <Button
-              onClick={onRedo}
-              size="icon"
-              variant="ghost"
-              disabled={!canRedo}
-              className="h-10 w-10"
-            >
-              <Redo2 className="h-5 w-5" />
-            </Button>
-          )}
-        </div>
-
-        {/* Settings dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-10 w-10">
-              <Settings className="h-5 w-5" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            {/* Speed control */}
-            <div className="px-3 py-2">
-              <div className="text-xs text-muted-foreground mb-2">Fart: {simulationSpeed}x</div>
-              <Slider
-                value={[simulationSpeed]}
-                onValueChange={([value]) => onSpeedChange(value)}
-                min={0.25}
-                max={3}
-                step={0.25}
-                className="w-full"
-              />
-            </div>
-            <DropdownMenuSeparator />
-            
-            {mode === 'puzzle' && onShowHints && (
-              <>
-                <DropdownMenuItem onClick={onShowHints}>
-                  <Lightbulb className="h-4 w-4 mr-2" />
-                  Visa tips
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-              </>
-            )}
-            
-            <DropdownMenuItem onClick={onToggleSound}>
-              {soundEnabled ? <Volume2 className="h-4 w-4 mr-2" /> : <VolumeX className="h-4 w-4 mr-2" />}
-              {soundEnabled ? 'Ljud: på' : 'Ljud: av'}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onToggleMusic}>
-              {musicEnabled ? <Music className="h-4 w-4 mr-2" /> : <Music2 className="h-4 w-4 mr-2" />}
-              {musicEnabled ? 'Musik: på' : 'Musik: av'}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+        {runButton}
+        {resetButton}
+        {soundButton}
+        {moreButton}
+        {moreDialog}
+      </header>
     );
   }
 
-  // Full toolbar for desktop
   return (
-    <div className="h-12 bg-card/95 backdrop-blur-sm border-b border-border flex items-center px-4 gap-3">
-      {/* Game Controls */}
-      {status === 'idle' && (
-        <Button
-          onClick={onPlay}
-          size="sm"
-          className="bg-game-success hover:bg-game-success/90 text-primary-foreground gap-1.5"
-        >
-          <Play className="h-4 w-4" />
-          Starta
-        </Button>
-      )}
-      
-      {status === 'playing' && (
-        <Button
-          onClick={onPause}
-          size="sm"
-          variant="secondary"
-          className="gap-1.5"
-        >
-          <Pause className="h-4 w-4" />
-          Paus
-        </Button>
-      )}
-      
-      {status === 'paused' && (
-        <Button
-          onClick={onResume}
-          size="sm"
-          className="bg-game-success hover:bg-game-success/90 text-primary-foreground gap-1.5"
-        >
-          <Play className="h-4 w-4" />
-          Fortsätt
-        </Button>
-      )}
-
-      {(status === 'playing' || status === 'paused' || status === 'won' || status === 'lost') && (
-        <Button
-          onClick={onReset}
-          size="sm"
-          variant="outline"
-          className="gap-1.5 border-border"
-        >
-          <RotateCcw className="h-4 w-4" />
-          Börja om
-        </Button>
-      )}
+    <header className="flex shrink-0 items-center gap-3 border-b border-line bg-white px-4" style={{ height: TOOLBAR_HEIGHT }}>
+      {runButton}
+      {resetButton}
 
       {isEditing && canClear && (
-        <Button
-          onClick={onClear}
-          size="sm"
-          variant="outline"
-          className="gap-1.5 border-destructive/50 text-destructive hover:bg-destructive/10"
-        >
-          <Trash2 className="h-4 w-4" />
+        <Button onClick={onClear} variant="outline" className="px-4 text-[#b91c1c] hover:bg-[#fdeceb]">
+          <Trash2 />
           Rensa
         </Button>
       )}
 
-      {/* Undo/Redo */}
       {isEditing && (
-        <div className="flex items-center gap-1 ml-2 border-l border-border pl-3">
-          <Button
-            onClick={onUndo}
-            size="icon"
-            variant="ghost"
-            disabled={!canUndo}
-            className="h-8 w-8"
-            title="Ångra (Ctrl+Z)"
-          >
-            <Undo2 className="h-4 w-4" />
+        <>
+          <Button onClick={onUndo} variant="outline" size="icon" disabled={!canUndo} aria-label="Ångra (Ctrl+Z)">
+            <Undo2 />
           </Button>
-          <Button
-            onClick={onRedo}
-            size="icon"
-            variant="ghost"
-            disabled={!canRedo}
-            className="h-8 w-8"
-            title="Gör om (Ctrl+Y)"
-          >
-            <Redo2 className="h-4 w-4" />
+          <Button onClick={onRedo} variant="outline" size="icon" disabled={!canRedo} aria-label="Gör om (Ctrl+Y)">
+            <Redo2 />
           </Button>
-        </div>
+        </>
       )}
-
-      {/* Speed Slider */}
-      <div className="flex items-center gap-2 ml-2">
-        <span className="text-xs text-muted-foreground">Fart</span>
-        <Slider
-          value={[simulationSpeed]}
-          onValueChange={([value]) => onSpeedChange(value)}
-          min={0.25}
-          max={3}
-          step={0.25}
-          className="w-20"
-        />
-        <span className="text-xs text-muted-foreground w-6">
-          {simulationSpeed}x
-        </span>
-      </div>
 
       <div className="flex-1" />
 
-      {/* Hints button */}
-      {mode === 'puzzle' && onShowHints && (
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onShowHints}
-          className="h-8 w-8 text-primary hover:text-primary hover:bg-primary/10"
-        >
-          <Lightbulb className="h-4 w-4" />
+      {onShowHints && (
+        <Button onClick={onShowHints} variant="outline" className="px-4">
+          <Lightbulb className="text-teknik" />
+          Tips
         </Button>
       )}
-
-      {/* Sound controls */}
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onToggleSound}
-        className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary"
-      >
-        {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onToggleMusic}
-        className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-secondary"
-      >
-        {musicEnabled ? <Music className="h-4 w-4" /> : <Music2 className="h-4 w-4" />}
-      </Button>
-    </div>
+      {soundButton}
+      {moreButton}
+      {moreDialog}
+    </header>
   );
 };

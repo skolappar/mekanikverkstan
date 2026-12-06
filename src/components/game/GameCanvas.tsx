@@ -6,6 +6,10 @@ import { cn } from '@/lib/utils';
 import { PartVisual } from './PartVisual';
 import { CollisionParticles } from './CollisionParticles';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
+import { Maximize2, RotateCw } from 'lucide-react';
+
+const prefersReducedMotion =
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 interface CollisionEvent {
   x: number;
@@ -29,6 +33,9 @@ interface GameCanvasProps {
   onDropPart?: (partDef: PartDefinition, x: number, y: number) => void;
   onBucketCatch?: (partId: string) => void;
   onCollision?: (velocity: number) => void;
+  /** A part picked up from the parts box: the next tap on the field puts it there. */
+  armedPart?: PartDefinition | null;
+  onPlaceArmed?: (x: number, y: number) => void;
 }
 
 export const GameCanvas: React.FC<GameCanvasProps> = ({
@@ -43,7 +50,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   onRemovePart,
   onDropPart,
   onBucketCatch,
-  onCollision
+  onCollision,
+  armedPart,
+  onPlaceArmed
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<Matter.Engine | null>(null);
@@ -512,17 +521,26 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return { x: 0, y: 0 };
     
+    // The field has a fixed logical size and is scaled to fit the screen.
+    const sx = rect.width ? width / rect.width : 1;
+    const sy = rect.height ? height / rect.height : 1;
     return {
-      x: clientX - rect.left,
-      y: clientY - rect.top
+      x: (clientX - rect.left) * sx,
+      y: (clientY - rect.top) * sy
     };
-  }, []);
+  }, [width, height]);
 
   // Handle mouse/touch interactions
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
     if (status !== 'editing') return;
 
     const { x, y } = screenToCanvas(e.clientX, e.clientY);
+
+    // Tap-to-place: a part picked up from the parts box lands where the field is tapped.
+    if (armedPart && onPlaceArmed) {
+      onPlaceArmed(x, y);
+      return;
+    }
 
     // Check if clicking on rotation handle of selected part
     if (selectedPartId) {
@@ -583,7 +601,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
 
     onSelectPart(null);
-  }, [status, placedParts, selectedPartId, onSelectPart, ROTATION_HANDLE_DISTANCE, screenToCanvas, vibrateOnSelect]);
+  }, [status, placedParts, selectedPartId, onSelectPart, ROTATION_HANDLE_DISTANCE, screenToCanvas, vibrateOnSelect, armedPart, onPlaceArmed]);
 
   // Handle rotation
   const handleRotationMove = useCallback((e: React.PointerEvent) => {
@@ -791,15 +809,15 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       {(scale !== 1 || panOffset.x !== 0 || panOffset.y !== 0) && (
         <button
           onClick={resetZoom}
-          className="absolute top-2 right-2 z-20 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-lg border border-border text-sm font-medium hover:bg-white transition-colors flex items-center gap-1"
+          className="absolute top-2 right-2 z-20 flex min-h-[52px] items-center gap-2 rounded-btn border border-line bg-white px-4 text-[15px] font-semibold text-ink shadow-skol1 touch-manipulation"
         >
-          <span>🔍</span> Visa hela planen
+          <Maximize2 className="h-5 w-5" /> Visa hela planen
         </button>
       )}
       
       {/* Zoom indicator */}
       {scale !== 1 && (
-        <div className="absolute top-2 left-2 z-20 bg-black/70 text-white text-xs px-2 py-1 rounded">
+        <div className="absolute top-2 left-2 z-20 rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink shadow-skol1 tabular-nums">
           {Math.round(scale * 100)}%
         </div>
       )}
@@ -807,10 +825,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       <div
         ref={containerRef}
         className={cn(
-          "relative rounded-xl overflow-hidden shadow-2xl",
-          "bg-gradient-to-b from-sky-200 via-sky-100 to-green-200",
-          "select-none transition-transform",
-          status === 'editing' ? 'cursor-crosshair' : 'cursor-default'
+          "relative overflow-hidden",
+          "bg-[linear-gradient(180deg,#fdfcf9_0%,#f8f4ec_70%,#efe8dc_100%)]",
+          "select-none touch-none",
+          status === 'editing' ? (armedPart ? 'cursor-copy' : 'cursor-crosshair') : 'cursor-default'
         )}
         style={{ 
           width, 
@@ -830,9 +848,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       {/* Grid overlay for editing */}
       {status === 'editing' && (
         <div
-          className="absolute inset-0 pointer-events-none opacity-20"
+          className="absolute inset-0 pointer-events-none"
           style={{
-            backgroundImage: 'linear-gradient(to right, #374151 1px, transparent 1px), linear-gradient(to bottom, #374151 1px, transparent 1px)',
+            backgroundImage: 'linear-gradient(to right, #e7e2d9 1px, transparent 1px), linear-gradient(to bottom, #e7e2d9 1px, transparent 1px)',
             backgroundSize: '40px 40px'
           }}
         />
@@ -850,7 +868,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               <div key={`selection-${part.id}`}>
                 {/* Selection border - adapts to circles */}
                 <div
-                  className="absolute border-2 border-yellow-400 pointer-events-none animate-pulse"
+                  className="absolute border-2 border-[#16a34a] pointer-events-none"
                   style={{
                     left: part.x - (part.partDef.isCircle && part.partDef.radius 
                       ? part.partDef.radius + 4 
@@ -867,7 +885,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                     borderRadius: part.partDef.isCircle ? '50%' : '8px',
                     transform: part.partDef.isCircle ? 'none' : `rotate(${part.angle}deg)`,
                     transformOrigin: 'center',
-                    boxShadow: '0 0 12px 2px rgba(250, 204, 21, 0.5)'
+                    boxShadow: '0 0 0 4px rgba(22, 163, 74, 0.15)'
                   }}
                 />
                 
@@ -885,7 +903,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 >
                   <line
                     x1="2" y1="0" x2="2" y2={ROTATION_HANDLE_DISTANCE}
-                    stroke="#facc15"
+                    stroke="#16a34a"
                     strokeWidth="2"
                     strokeDasharray="4 2"
                   />
@@ -894,39 +912,22 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 {/* Rotation handle - visible on non-touch, hidden on touch */}
                 <div
                   className={cn(
-                    "absolute w-8 h-8 rounded-full border-2 border-yellow-400 bg-white shadow-lg cursor-grab active:cursor-grabbing",
-                    "flex items-center justify-center text-yellow-600 hover:bg-yellow-50 transition-colors",
-                    "hidden md:flex", // Hide on mobile/tablet - use two-finger gesture instead
-                    isRotating && "bg-yellow-100 scale-110"
+                    "absolute w-8 h-8 rounded-full border-2 border-[#16a34a] bg-white shadow-skol1 cursor-grab active:cursor-grabbing",
+                    "flex items-center justify-center text-[#15773c]",
+                    "hidden lg:flex", // Mouse handle; touch uses the rotate buttons under the field
+                    isRotating && "bg-[#dfedde]"
                   )}
                   style={{
                     left: part.x + handleX - 16,
                     top: part.y + handleY - 16
                   }}
                 >
-                  <span className="text-sm">↻</span>
-                </div>
-                
-                {/* Touch rotation hint - only visible on touch devices when selected */}
-                <div
-                  className={cn(
-                    "absolute flex md:hidden items-center gap-1 bg-yellow-400/90 text-yellow-900 text-xs px-2 py-1 rounded-full shadow-lg pointer-events-none",
-                    "animate-pulse"
-                  )}
-                  style={{
-                    left: part.x - 50,
-                    top: part.y - (part.partDef.isCircle && part.partDef.radius 
-                      ? part.partDef.radius + 30 
-                      : part.partDef.height / 2 + 30)
-                  }}
-                >
-                  <span>👆👆</span>
-                  <span>Rotera</span>
+                  <RotateCw className="h-4 w-4" />
                 </div>
                 
                 {/* Angle indicator */}
                 <div
-                  className="absolute bg-black/70 text-white text-xs px-2 py-0.5 rounded pointer-events-none"
+                  className="absolute rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-ink shadow-skol1 pointer-events-none tabular-nums"
                   style={{
                     left: part.x + handleX + 20,
                     top: part.y + handleY - 10
@@ -957,7 +958,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           <PartVisual
             key={`visual-${part.id}`}
             part={displayPart}
-            isSelected={selectedPartId === part.id}
+            isSelected={selectedPartId === part.id && status === 'editing'}
             scale={1}
             isRunning={status === 'running'}
             velocity={velocity}
@@ -970,7 +971,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         collisions={collisionEvents}
         width={width}
         height={height}
-        onScreenShake={handleScreenShake}
+        onScreenShake={prefersReducedMotion ? undefined : handleScreenShake}
       />
     </div>
     </div>

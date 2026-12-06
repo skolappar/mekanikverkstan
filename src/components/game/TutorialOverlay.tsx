@@ -1,43 +1,39 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { Cog, Hand, RotateCw, Play, Star, ArrowRight, type LucideIcon } from 'lucide-react';
 
 interface TutorialStep {
   title: string;
   description: string;
-  icon: string;
+  Icon: LucideIcon;
 }
 
 const tutorialSteps: TutorialStep[] = [
   {
-    title: 'Välkommen till Uppfinnarlabbet! 🎉',
-    icon: '🔧',
-    description: 'Här bygger du galna maskiner där en sak sätter igång nästa: en boll rullar, en bricka välter, en ballong spricker. Det kallas en kedjereaktion! Lös banor eller hitta på dina egna maskiner.'
+    title: 'Välkommen till Mekanikverkstan',
+    Icon: Cog,
+    description: 'Bygg maskiner där en sak sätter igång nästa: en boll rullar, en bricka välter, en ballong spricker. Det kallas en kedjereaktion.'
   },
   {
-    title: 'Dra ut delar 🧰',
-    icon: '🎯',
-    description: 'Välj delar i verktygslådan och dra ut dem på spelplanen. Placera dem noga så att maskinen fungerar.'
+    title: 'Sätt ut delar',
+    Icon: Hand,
+    description: 'Tryck på en del i lådan. Tryck sedan på spelplanen där den ska stå. Du kan också dra ut den.'
   },
   {
-    title: 'Vrid och flytta 🔄',
-    icon: '📐',
-    description: 'Klicka på en del för att välja den och dra för att flytta den. Du kan också vrida delar så att de lutar precis rätt.'
+    title: 'Flytta och vrid',
+    Icon: RotateCw,
+    description: 'Tryck på en del för att välja den. Dra för att flytta den. Vrid den med pilknapparna tills den lutar rätt.'
   },
   {
-    title: 'Starta maskinen ▶️',
-    icon: '⚡',
-    description: 'Tryck på Starta så sätter maskinen igång. Se bollar rulla, kugghjul snurra och dominobrickor välta!'
+    title: 'Starta maskinen',
+    Icon: Play,
+    description: 'Tryck på Starta. Se vad som händer. Gick det inte? Tryck på Börja om, ändra och prova igen.'
   },
   {
-    title: 'Klara uppdragen ⭐',
-    icon: '🏆',
-    description: 'Varje bana har sina egna mål. Få bollar i hinkar, spräck ballonger eller tryck på knappar och få upp till 3 stjärnor!'
-  },
-  {
-    title: 'Spara och dela 💾',
-    icon: '🌐',
-    description: 'Spara det du bygger och dela med dina kompisar. Öppna en länk som någon har delat så får du deras maskin!'
+    title: 'Klara uppdragen',
+    Icon: Star,
+    description: 'Varje bana har ett uppdrag: få bollen i hinken, spräck ballongen eller tryck på knappen. Du kan få upp till 3 stjärnor.'
   }
 ];
 
@@ -47,70 +43,55 @@ interface TutorialOverlayProps {
 
 export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ onComplete }) => {
   const [currentStep, setCurrentStep] = useState(0);
+  const step = tutorialSteps[currentStep];
+  const isLast = currentStep === tutorialSteps.length - 1;
 
   const handleNext = () => {
-    if (currentStep < tutorialSteps.length - 1) {
-      setCurrentStep(prev => prev + 1);
-    } else {
-      onComplete();
-    }
+    if (isLast) onComplete();
+    else setCurrentStep(prev => prev + 1);
   };
-
-  const handleSkip = () => {
-    onComplete();
-  };
-
-  const step = tutorialSteps[currentStep];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden">
-        {/* Colorful Header */}
-        <div className="bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 p-8 text-white text-center">
-          <div className="text-6xl mb-4 animate-bounce">{step.icon}</div>
-          <h2 className="text-2xl font-bold">{step.title}</h2>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(20_24_31/0.4)] p-3"
+      role="dialog"
+      aria-modal="true"
+      aria-label={step.title}
+    >
+      <div className="skol-card w-full max-w-lg p-6 text-center sm:p-8">
+        <div className="mx-auto grid h-16 w-16 place-items-center rounded-[28%] bg-teknik-wash text-teknik-deep">
+          <step.Icon className="h-8 w-8" />
         </div>
+        <h2 className="mt-4 text-2xl font-bold tracking-tight text-ink">{step.title}</h2>
+        <p className="mx-auto mt-3 max-w-[40ch] text-[17px] leading-relaxed text-ink-soft">{step.description}</p>
 
-        {/* Content */}
-        <div className="p-6">
-          <p className="text-lg text-center text-muted-foreground leading-relaxed">
-            {step.description}
-          </p>
-
-          {/* Progress Dots */}
-          <div className="flex justify-center gap-2 mt-6">
-            {tutorialSteps.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setCurrentStep(idx)}
+        <div className="mt-5 flex justify-center gap-3" aria-label={`Steg ${currentStep + 1} av ${tutorialSteps.length}`}>
+          {tutorialSteps.map((s, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setCurrentStep(idx)}
+              aria-label={`Steg ${idx + 1}: ${s.title}`}
+              className="grid h-[52px] w-[52px] place-items-center touch-manipulation"
+            >
+              <span
                 className={cn(
-                  "w-3 h-3 rounded-full transition-all",
-                  idx === currentStep
-                    ? "bg-primary w-8"
-                    : idx < currentStep
-                    ? "bg-primary/60"
-                    : "bg-muted"
+                  'block h-2.5 rounded-full transition-all duration-150 ease-out',
+                  idx === currentStep ? 'w-7 bg-teknik' : idx < currentStep ? 'w-2.5 bg-teknik/50' : 'w-2.5 bg-line'
                 )}
               />
-            ))}
-          </div>
+            </button>
+          ))}
+        </div>
 
-          {/* Buttons */}
-          <div className="flex gap-3 mt-6">
-            <Button
-              onClick={handleSkip}
-              variant="ghost"
-              className="flex-1"
-            >
-              Hoppa över
-            </Button>
-            <Button
-              onClick={handleNext}
-              className="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
-            >
-              {currentStep < tutorialSteps.length - 1 ? 'Nästa →' : 'Nu bygger vi! 🚀'}
-            </Button>
-          </div>
+        <div className="mt-4 flex gap-3">
+          <Button onClick={onComplete} variant="outline" className="flex-1">
+            Hoppa över
+          </Button>
+          <Button onClick={handleNext} className="flex-1">
+            {isLast ? 'Börja bygga' : 'Nästa'}
+            <ArrowRight />
+          </Button>
         </div>
       </div>
     </div>

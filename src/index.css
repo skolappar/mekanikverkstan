@@ -2,348 +2,163 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Mekanikverkstan – Skolappar family look (BRAND.md v1.0).
+   Warm paper, white cards with 1 px lines, ink text, one accent: NO/teknik green #16a34a.
+   shadcn reads the HSL variables below; the Skolappar tokens (tokens.css) are copied as plain
+   CSS variables after them. Light only: the play field's part visuals are drawn for a light surface. */
+
+@font-face { font-family: "Fredoka"; src: url("/fonts/fredoka-400.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("/fonts/fredoka-500.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("/fonts/fredoka-600.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("/fonts/fredoka-700.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }
 
 @layer base {
   :root {
-    --background: 220 25% 10%;
-    --foreground: 210 40% 90%;
+    /* shadcn roles mapped onto the Skolappar palette */
+    --background: 38 44% 96%;        /* paper #faf7f2 */
+    --foreground: 218 22% 10%;       /* ink #14181f */
+    --card: 0 0% 100%;
+    --card-foreground: 218 22% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 218 22% 10%;
+    --primary: 142 76% 36%;          /* NO/teknik #16a34a */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 37 35% 93%;         /* paper sunken #f3eee6 */
+    --secondary-foreground: 218 22% 10%;
+    --muted: 37 35% 93%;
+    --muted-foreground: 217 11% 40%; /* muted #5b6472 */
+    --accent: 37 35% 93%;
+    --accent-foreground: 218 22% 10%;
+    --destructive: 0 74% 42%;        /* err #b91c1c */
+    --destructive-foreground: 0 0% 100%;
+    --border: 39 23% 88%;            /* line #e7e2d9 */
+    --input: 39 23% 88%;
+    --ring: 142 76% 36%;
+    --radius: 1rem;                  /* buttons 16 px */
 
-    --card: 220 20% 14%;
-    --card-foreground: 210 40% 90%;
-
-    --popover: 220 20% 14%;
-    --popover-foreground: 210 40% 90%;
-
-    --primary: 45 90% 55%;
-    --primary-foreground: 220 25% 10%;
-
-    --secondary: 215 25% 20%;
-    --secondary-foreground: 210 40% 90%;
-
-    --muted: 215 20% 18%;
-    --muted-foreground: 215 20% 55%;
-
-    --accent: 200 80% 50%;
-    --accent-foreground: 220 25% 10%;
-
-    --destructive: 0 70% 50%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 215 25% 25%;
-    --input: 215 25% 20%;
-    --ring: 45 90% 55%;
-
-    --radius: 0.5rem;
-
-    /* Game-specific variables */
-    --game-bg: 220 25% 12%;
-    --game-surface: 215 20% 16%;
-    --game-grid: 210 30% 22%;
-    --game-accent: 45 90% 55%;
+    /* game-specific roles */
+    --game-bg: 38 44% 96%;
+    --game-surface: 37 35% 93%;
+    --game-grid: 39 23% 80%;
+    --game-accent: 142 76% 36%;
     --game-metal: 210 15% 45%;
     --game-metal-light: 210 12% 60%;
     --game-metal-dark: 210 18% 30%;
-    --game-success: 140 60% 45%;
-    --game-warning: 35 90% 55%;
+    --game-success: 142 76% 36%;
+    --game-warning: 32 89% 37%;
 
-    --sidebar-background: 220 20% 14%;
-    --sidebar-foreground: 210 40% 90%;
-    --sidebar-primary: 45 90% 55%;
-    --sidebar-primary-foreground: 220 25% 10%;
-    --sidebar-accent: 215 25% 20%;
-    --sidebar-accent-foreground: 210 40% 90%;
-    --sidebar-border: 215 25% 25%;
-    --sidebar-ring: 45 90% 55%;
-  }
-
-  .dark {
-    --background: 220 25% 10%;
-    --foreground: 210 40% 90%;
-
-    --card: 220 20% 14%;
-    --card-foreground: 210 40% 90%;
-
-    --popover: 220 20% 14%;
-    --popover-foreground: 210 40% 90%;
-
-    --primary: 45 90% 55%;
-    --primary-foreground: 220 25% 10%;
-
-    --secondary: 215 25% 20%;
-    --secondary-foreground: 210 40% 90%;
-
-    --muted: 215 20% 18%;
-    --muted-foreground: 215 20% 55%;
-
-    --accent: 200 80% 50%;
-    --accent-foreground: 220 25% 10%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 215 25% 25%;
-    --input: 215 25% 20%;
-    --ring: 45 90% 55%;
-
-    --sidebar-background: 220 20% 14%;
-    --sidebar-foreground: 210 40% 90%;
-    --sidebar-primary: 45 90% 55%;
-    --sidebar-primary-foreground: 220 25% 10%;
-    --sidebar-accent: 215 25% 20%;
-    --sidebar-accent-foreground: 210 40% 90%;
-    --sidebar-border: 215 25% 25%;
-    --sidebar-ring: 45 90% 55%;
+    /* Skolappar tokens (tokens.css v1.0) */
+    --paper: #faf7f2;
+    --paper-sunken: #f3eee6;
+    --card-bg: #ffffff;
+    --ink: #14181f;
+    --ink-soft: #2c3340;
+    --muted-ink: #5b6472;
+    --line: #e7e2d9;
+    --no: #16a34a;
+    --accent-color: #16a34a;
+    --ok: #15803d;
+    --ok-soft: #e8f7ee;
+    --warn: #b45309;
+    --warn-soft: #fdf1e3;
+    --err: #b91c1c;
+    --err-soft: #fdeceb;
+    --r-card: 24px;
+    --r-btn: 16px;
+    --r-pill: 999px;
+    --r-tile: 28%;
+    --shadow-1: 0 1px 2px rgb(20 24 31 / 0.06);
+    --shadow-2: 0 10px 30px -14px rgb(20 24 31 / 0.28);
+    --shadow-press: inset 0 2px 6px rgb(20 24 31 / 0.12);
+    --font-ui: "Fredoka", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --t-fast: 120ms ease-out;
+    --t-base: 180ms ease-out;
+    --tap-min: 52px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 
 @layer base {
   * {
     @apply border-border;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    font-family: var(--font-ui);
   }
 
   body {
     @apply bg-background text-foreground;
+    font-weight: 500;
+    line-height: 1.45;
+    overscroll-behavior-y: none;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+  }
+
+  button, a, [role="button"], [role="menuitem"], summary, label {
+    touch-action: manipulation;
+  }
+
+  button {
+    transition: transform var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast), color var(--t-fast);
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.98);
   }
 }
 
-/* Blueprint grid pattern */
-.blueprint-grid {
-  background-image: 
-    linear-gradient(hsl(var(--game-grid) / 0.3) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--game-grid) / 0.3) 1px, transparent 1px);
-  background-size: 20px 20px;
-  transition: box-shadow 0.3s ease;
+/* White card with the family's 1 px line and low warm shadow */
+.skol-card {
+  background: var(--card-bg);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-1), inset 0 0 0 1px var(--line);
 }
 
-/* Metal frame styling */
-.metal-frame {
-  background: linear-gradient(
-    135deg,
-    hsl(var(--game-metal-light)) 0%,
-    hsl(var(--game-metal)) 50%,
-    hsl(var(--game-metal-dark)) 100%
-  );
-  box-shadow: 
-    inset 0 1px 0 hsl(var(--game-metal-light) / 0.5),
-    inset 0 -1px 0 hsl(var(--game-metal-dark) / 0.5),
-    0 4px 12px hsl(0 0% 0% / 0.4),
-    0 0 0 1px hsl(var(--game-metal-dark) / 0.3);
-  transition: all 0.3s ease;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.metal-frame:hover {
-  box-shadow: 
-    inset 0 1px 0 hsl(var(--game-metal-light) / 0.6),
-    inset 0 -1px 0 hsl(var(--game-metal-dark) / 0.6),
-    0 8px 24px hsl(0 0% 0% / 0.5),
-    0 0 20px hsl(var(--game-accent) / 0.15),
-    0 0 0 1px hsl(var(--game-accent) / 0.2);
-}
-
-/* Screw/rivet styling */
-.screw {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 30% 30%,
-    hsl(var(--game-metal-light)),
-    hsl(var(--game-metal-dark))
-  );
-  box-shadow: 
-    inset 0 1px 2px hsl(0 0% 100% / 0.3),
-    0 1px 2px hsl(0 0% 0% / 0.4);
-  transition: all 0.3s ease;
-}
-
-.screw::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 6px;
-  height: 1px;
-  background: hsl(var(--game-metal-dark));
-  transition: transform 0.3s ease;
-}
-
-.metal-frame:hover ~ .screw::after,
-.screw:hover::after {
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-
-/* Part card in library */
+/* Part card in the library: calm, a line and a green ring when chosen */
 .part-card {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-}
-
-.part-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    135deg,
-    hsl(var(--game-accent) / 0) 0%,
-    hsl(var(--game-accent) / 0.1) 50%,
-    hsl(var(--game-accent) / 0) 100%
-  );
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.part-card:hover::before {
-  opacity: 1;
-}
-
-.part-card:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 
-    0 4px 12px hsl(0 0% 0% / 0.3),
-    0 0 0 1px hsl(var(--primary) / 0.5);
+  transition: box-shadow var(--t-fast), background-color var(--t-fast), transform var(--t-fast);
 }
 
 .part-card:active {
-  transform: translateY(0) scale(0.98);
+  transform: scale(0.98);
 }
 
-/* Part thumbnail hover */
-.part-thumbnail {
-  transition: transform 0.2s ease;
-}
-
-.part-card:hover .part-thumbnail {
-  transform: scale(1.1) rotate(3deg);
-}
-
-/* Shimmer effect for loading/hover */
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-.shimmer {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    hsl(var(--game-accent) / 0.1) 50%,
-    transparent 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
-}
-
-/* Game part animations */
+/* Game part animations (used by the part visuals while a machine runs) */
 @keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 @keyframes conveyorMove {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 40px 0;
-  }
+  from { background-position: 0 0; }
+  to { background-position: 40px 0; }
 }
 
 @keyframes windWave {
-  0%, 100% {
-    opacity: 0.8;
-    transform: translateY(-50%) translateX(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-50%) translateX(5px);
-  }
+  0%, 100% { opacity: 0.8; transform: translateY(-50%) translateX(0); }
+  50% { opacity: 1; transform: translateY(-50%) translateX(5px); }
 }
 
 @keyframes windLine {
-  0%, 100% {
-    width: 12px;
-    opacity: 0.5;
+  0%, 100% { width: 12px; opacity: 0.5; }
+  50% { width: 18px; opacity: 0.8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-  50% {
-    width: 18px;
-    opacity: 0.8;
-  }
-}
-
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 5px hsl(var(--game-accent) / 0.5);
-  }
-  50% {
-    box-shadow: 0 0 15px hsl(var(--game-accent) / 0.8);
-  }
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-@keyframes bounce-subtle {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-2px);
-  }
-}
-
-/* Utility classes */
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-bounce-subtle {
-  animation: bounce-subtle 2s ease-in-out infinite;
-}
-
-.hover-glow {
-  transition: box-shadow 0.3s ease;
-}
-
-.hover-glow:hover {
-  box-shadow: 0 0 20px hsl(var(--game-accent) / 0.4);
-}
-
-/* Button press effect */
-.btn-press {
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
-}
-
-.btn-press:active {
-  transform: scale(0.95);
-  box-shadow: inset 0 2px 4px hsl(0 0% 0% / 0.2);
-}
-
-/* Canvas glow on hover */
-.canvas-container {
-  transition: box-shadow 0.4s ease;
-}
-
-.canvas-container:hover {
-  box-shadow: 
-    inset 0 0 40px rgba(0,0,0,0.6),
-    0 0 30px hsl(var(--game-accent) / 0.1);
 }

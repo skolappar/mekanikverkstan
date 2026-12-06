@@ -1,14 +1,8 @@
 import React, { useState } from 'react';
 import { Level } from '@/lib/levels';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { Lightbulb, Eye, EyeOff, Star } from 'lucide-react';
+import { Lightbulb, Star, Target, Eye } from 'lucide-react';
 
 interface HintsDialogProps {
   level: Level;
@@ -16,113 +10,84 @@ interface HintsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export const HintsDialog: React.FC<HintsDialogProps> = ({
-  level,
-  open,
-  onOpenChange
-}) => {
+export const HintsDialog: React.FC<HintsDialogProps> = ({ level, open, onOpenChange }) => {
   const [revealedHints, setRevealedHints] = useState<number[]>([]);
 
-  const toggleHint = (index: number) => {
-    setRevealedHints(prev =>
-      prev.includes(index)
-        ? prev.filter(i => i !== index)
-        : [...prev, index]
-    );
+  const reveal = (index: number) => {
+    setRevealedHints(prev => (prev.includes(index) ? prev : [...prev, index]));
   };
+
+  const goals = [level.stars.one, level.stars.two, level.stars.three];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Lightbulb className="w-5 h-5 text-yellow-500" />
+        <DialogHeader className="pr-14 text-left">
+          <DialogTitle className="flex items-center gap-2 text-2xl font-bold text-ink">
+            <Lightbulb className="h-6 w-6 text-teknik" />
             Tips för bana {level.id}
           </DialogTitle>
+          <DialogDescription className="text-base text-ink-muted">{level.description}</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          {/* Objectives */}
-          <div className="p-4 bg-muted/50 rounded-lg">
-            <h3 className="font-semibold mb-2 flex items-center gap-2">
-              🎯 Uppdrag
-            </h3>
-            <ul className="space-y-1">
-              {level.objectives.map((obj, idx) => (
-                <li key={idx} className="text-sm flex items-start gap-2">
-                  <span className="text-primary">•</span>
-                  {obj.description}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <section className="rounded-btn bg-paper-sunken p-4">
+          <h3 className="mb-2 flex items-center gap-2 font-semibold text-ink">
+            <Target className="h-5 w-5 text-teknik" />
+            Uppdrag
+          </h3>
+          <ul className="space-y-1 text-[15px]">
+            {level.objectives.map((obj, idx) => (
+              <li key={idx}>{obj.description}</li>
+            ))}
+          </ul>
+        </section>
 
-          {/* Star Requirements */}
-          <div className="p-4 bg-amber-900/30 rounded-lg border border-amber-600/50">
-            <h3 className="font-semibold mb-2 flex items-center gap-2 text-amber-200">
-              <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-              Stjärnor
-            </h3>
-            <ul className="space-y-1 text-sm text-amber-100">
-              <li className="flex items-center gap-2">
-                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                {level.stars.one}
+        <section className="rounded-btn border border-line p-4">
+          <h3 className="mb-2 flex items-center gap-2 font-semibold text-ink">
+            <Star className="h-5 w-5 fill-[#f0a500] text-[#f0a500]" />
+            Stjärnor
+          </h3>
+          <ul className="space-y-1.5 text-[15px] text-ink-soft">
+            {goals.map((goal, i) => (
+              <li key={i} className="flex items-center gap-2">
+                <span className="flex w-14 shrink-0 gap-0.5" aria-label={`${i + 1} stjärnor`}>
+                  {Array.from({ length: i + 1 }).map((_, k) => (
+                    <Star key={k} className="h-4 w-4 fill-[#f0a500] text-[#f0a500]" />
+                  ))}
+                </span>
+                {goal}
               </li>
-              <li className="flex items-center gap-2">
-                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                {level.stars.two}
-              </li>
-              <li className="flex items-center gap-2">
-                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                {level.stars.three}
-              </li>
-            </ul>
-          </div>
+            ))}
+          </ul>
+        </section>
 
-          {/* Hints */}
-          <div className="space-y-2">
-            <h3 className="font-semibold flex items-center gap-2">
-              💡 Tips
-            </h3>
-            {level.hints.map((hint, idx) => (
+        <section className="space-y-3">
+          <h3 className="font-semibold text-ink">Tips</h3>
+          {level.hints.map((hint, idx) => {
+            const shown = revealedHints.includes(idx);
+            return (
               <button
                 key={idx}
-                onClick={() => toggleHint(idx)}
+                type="button"
+                onClick={() => reveal(idx)}
                 className={cn(
-                  "w-full p-3 rounded-lg border text-left transition-all",
-                  "flex items-center gap-3",
-                  revealedHints.includes(idx)
-                    ? "bg-sky-900/40 border-sky-500/50"
-                    : "bg-muted/30 border-border hover:bg-muted/50"
+                  'flex min-h-[52px] w-full items-center gap-3 rounded-btn border px-4 py-3 text-left touch-manipulation',
+                  shown ? 'border-teknik/40 bg-teknik-wash text-ink' : 'border-line bg-white text-ink-muted hover:bg-paper-sunken'
                 )}
               >
-                <span className="text-lg">
-                  {revealedHints.includes(idx) ? '💡' : '🔒'}
-                </span>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-foreground/70 mb-1">
-                    Tips {idx + 1}
-                  </p>
-                  {revealedHints.includes(idx) ? (
-                    <p className="text-sm text-sky-100">{hint}</p>
-                  ) : (
-                    <p className="text-sm italic text-foreground/50">
-                      Klicka för att visa...
-                    </p>
-                  )}
-                </div>
-                {revealedHints.includes(idx) ? (
-                  <EyeOff className="w-4 h-4 text-foreground/60" />
+                {shown ? (
+                  <Lightbulb className="h-5 w-5 shrink-0 text-teknik-deep" />
                 ) : (
-                  <Eye className="w-4 h-4 text-foreground/60" />
+                  <Eye className="h-5 w-5 shrink-0" />
                 )}
+                <span className="flex-1 text-[15px]">
+                  <span className="block text-xs font-semibold uppercase tracking-wide opacity-70">Tips {idx + 1}</span>
+                  {shown ? hint : 'Tryck för att visa'}
+                </span>
               </button>
-            ))}
-          </div>
-        </div>
+            );
+          })}
+        </section>
       </DialogContent>
     </Dialog>
   );

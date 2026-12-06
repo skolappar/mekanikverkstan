@@ -1,17 +1,16 @@
 import React, { useRef } from 'react';
 import { PARTS, PartDefinition } from '@/lib/parts';
 import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { PartThumbnail } from './PartThumbnail';
 import { Home } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 interface PartsSidebarProps {
   availableParts?: string[];
   partLimits?: Record<string, number>;
   usedParts?: Record<string, number>;
-  onSelectPart: (part: PartDefinition) => void;
+  /** Tap a part to pick it up; the next tap on the field puts it there. */
+  armedPartId?: string | null;
+  onArmPart: (part: PartDefinition) => void;
   levelName?: string;
   levelNumber?: number;
   mode: 'puzzle' | 'sandbox';
@@ -23,7 +22,8 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
   availableParts,
   partLimits,
   usedParts = {},
-  onSelectPart,
+  armedPartId,
+  onArmPart,
   levelName,
   levelNumber,
   mode,
@@ -32,10 +32,7 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
 }) => {
   const touchStartRef = useRef<{ x: number; y: number; partId: string } | null>(null);
 
-  const filteredParts = PARTS.filter(part => {
-    if (availableParts && !availableParts.includes(part.id)) return false;
-    return true;
-  });
+  const filteredParts = PARTS.filter(part => !availableParts || availableParts.includes(part.id));
 
   const getPartCount = (partId: string) => {
     const used = usedParts[partId] || 0;
@@ -44,8 +41,7 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
   };
 
   const handleDragStart = (e: React.DragEvent, part: PartDefinition) => {
-    const { remaining } = getPartCount(part.id);
-    if (remaining <= 0) {
+    if (getPartCount(part.id).remaining <= 0) {
       e.preventDefault();
       return;
     }
@@ -54,121 +50,99 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
   };
 
   const handleTouchStart = (e: React.TouchEvent, part: PartDefinition) => {
-    const { remaining } = getPartCount(part.id);
-    if (remaining <= 0) return;
-    
+    if (getPartCount(part.id).remaining <= 0) return;
     const touch = e.touches[0];
     touchStartRef.current = { x: touch.clientX, y: touch.clientY, partId: part.id };
   };
 
   const handleTouchMove = (e: React.TouchEvent, part: PartDefinition) => {
     if (!touchStartRef.current || touchStartRef.current.partId !== part.id) return;
-    
     const touch = e.touches[0];
     const dx = touch.clientX - touchStartRef.current.x;
     const dy = touch.clientY - touchStartRef.current.y;
-    
-    // Start drag after moving 10px
     if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
-      if (onTouchDragStart) {
-        onTouchDragStart(part, touch.clientX, touch.clientY);
-      }
+      onTouchDragStart?.(part, touch.clientX, touch.clientY);
       touchStartRef.current = null;
     }
   };
 
-  const handleTouchEnd = () => {
-    touchStartRef.current = null;
-  };
-
   return (
-    <div className="w-56 bg-card/95 backdrop-blur-sm border-r border-border flex flex-col h-full">
-      {/* Header section */}
-      <div className="p-3 border-b border-border/50">
-        <div className="flex items-center gap-2">
-          <Button
-            onClick={onBack}
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 shrink-0"
-          >
-            <Home className="w-4 h-4" />
-          </Button>
-          <div className="flex-1 min-w-0">
-            {mode === 'puzzle' && levelNumber ? (
-              <div className="text-sm font-semibold truncate">
-                Bana {levelNumber}: {levelName}
-              </div>
-            ) : (
-              <div className="text-sm font-semibold">Fritt bygge</div>
-            )}
-          </div>
+    <aside className="flex h-full w-60 shrink-0 flex-col border-r border-line bg-white">
+      <div className="flex items-center gap-3 border-b border-line p-3">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Till menyn"
+          className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-btn text-ink hover:bg-paper-sunken touch-manipulation"
+        >
+          <Home className="h-6 w-6" />
+        </button>
+        <div className="min-w-0 flex-1 text-[15px] font-semibold leading-tight text-ink">
+          {mode === 'puzzle' && levelNumber ? (
+            <>
+              <span className="block text-xs font-semibold uppercase tracking-wider text-ink-muted">Bana {levelNumber}</span>
+              <span className="block truncate">{levelName}</span>
+            </>
+          ) : (
+            'Fritt bygge'
+          )}
         </div>
       </div>
 
-      {/* Parts label */}
-      <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-        Dina delar
-      </div>
+      <div className="px-3 pb-2 pt-3 text-xs font-semibold uppercase tracking-wider text-ink-muted">Dina delar</div>
 
-      {/* Parts grid */}
-      <ScrollArea className="flex-1">
-        <div className="grid grid-cols-2 gap-2 p-3 pt-0">
+      <div className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="grid grid-cols-2 gap-3 p-3 pt-0">
           {filteredParts.map(part => {
-            const { used, limit, remaining } = getPartCount(part.id);
+            const { limit, remaining } = getPartCount(part.id);
             const isDisabled = remaining <= 0;
+            const isArmed = armedPartId === part.id;
 
             return (
-              <Tooltip key={part.id}>
-                <TooltipTrigger asChild>
-                  <div
-                    draggable={!isDisabled}
-                    onDragStart={(e) => handleDragStart(e, part)}
-                    onTouchStart={(e) => handleTouchStart(e, part)}
-                    onTouchMove={(e) => handleTouchMove(e, part)}
-                    onTouchEnd={handleTouchEnd}
-                    onClick={() => !isDisabled && onSelectPart(part)}
+              <button
+                key={part.id}
+                type="button"
+                draggable={!isDisabled}
+                disabled={isDisabled}
+                aria-pressed={isArmed}
+                aria-label={`${part.name}${limit ? `, ${remaining} kvar` : ''}`}
+                onDragStart={e => handleDragStart(e, part)}
+                onTouchStart={e => handleTouchStart(e, part)}
+                onTouchMove={e => handleTouchMove(e, part)}
+                onTouchEnd={() => (touchStartRef.current = null)}
+                onClick={() => !isDisabled && onArmPart(part)}
+                className={cn(
+                  'part-card touch-pan-y flex min-h-[96px] flex-col items-center justify-center gap-1.5 rounded-btn border p-2',
+                  isDisabled
+                    ? 'cursor-not-allowed border-line bg-paper-sunken opacity-50'
+                    : isArmed
+                      ? 'border-teknik bg-teknik-wash shadow-[inset_0_0_0_2px_#16a34a]'
+                      : 'cursor-grab border-line bg-white shadow-skol1 hover:bg-paper-sunken'
+                )}
+              >
+                <PartThumbnail part={part} size={36} />
+                <span className="w-full truncate text-center text-[13px] font-medium leading-tight text-ink">
+                  {part.name}
+                </span>
+                {limit && (
+                  <span
                     className={cn(
-                      "part-card p-2 rounded-lg border-2 cursor-grab active:cursor-grabbing touch-none",
-                      "flex flex-col items-center gap-1",
-                      isDisabled
-                        ? "opacity-40 cursor-not-allowed bg-muted/50 border-border"
-                        : "bg-secondary/50 border-border hover:border-primary hover:bg-secondary"
+                      'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
+                      remaining > 0 ? 'bg-teknik-wash text-teknik-deep' : 'bg-[#fdeceb] text-[#b91c1c]'
                     )}
                   >
-                    <div className="part-thumbnail">
-                      <PartThumbnail part={part} size={32} />
-                    </div>
-                    <span className="text-[10px] font-medium text-center leading-tight text-foreground/80 truncate w-full">
-                      {part.name}
-                    </span>
-                    {limit && (
-                      <span className={cn(
-                        "text-[9px] px-1.5 py-0.5 rounded-full font-medium",
-                        remaining > 0 
-                          ? "bg-game-success/20 text-game-success" 
-                          : "bg-destructive/20 text-destructive"
-                      )}>
-                        {remaining}/{limit}
-                      </span>
-                    )}
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-xs">
-                  <p className="font-semibold">{part.name}</p>
-                  <p className="text-sm text-muted-foreground">{part.description}</p>
-                </TooltipContent>
-              </Tooltip>
+                    {remaining} kvar
+                  </span>
+                )}
+              </button>
             );
           })}
 
           {filteredParts.length === 0 && (
-            <div className="col-span-2 text-center py-4 text-muted-foreground">
-              <p className="text-sm">Inga delar här</p>
-            </div>
+            <p className="col-span-2 py-4 text-center text-sm text-ink-muted">Inga delar här</p>
           )}
         </div>
-      </ScrollArea>
-    </div>
+      </div>
+    </aside>
   );
 };

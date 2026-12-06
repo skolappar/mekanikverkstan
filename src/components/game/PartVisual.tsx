@@ -47,7 +47,7 @@ export const PartVisual: React.FC<PartVisualProps> = ({ part, isSelected, scale 
 
   // Selection glow
   const selectionGlow: React.CSSProperties = isSelected ? {
-    boxShadow: '0 0 25px 8px rgba(250, 204, 21, 0.7), 0 0 50px 15px rgba(250, 204, 21, 0.3)',
+    boxShadow: '0 0 0 3px rgba(22, 163, 74, 0.55), 0 0 0 8px rgba(22, 163, 74, 0.12)',
   } : {};
 
   // ============ BALLS - Real 3D Spheres ============
