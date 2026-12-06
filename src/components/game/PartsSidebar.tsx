@@ -97,10 +97,10 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
           <div className="flex-1 min-w-0">
             {mode === 'puzzle' && levelNumber ? (
               <div className="text-sm font-semibold truncate">
-                Level {levelNumber}: {levelName}
+                Bana {levelNumber}: {levelName}
               </div>
             ) : (
-              <div className="text-sm font-semibold">Sandbox Mode</div>
+              <div className="text-sm font-semibold">Fritt bygge</div>
             )}
           </div>
         </div>
@@ -108,7 +108,7 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
 
       {/* Parts label */}
       <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-        Available Parts
+        Dina delar
       </div>
 
       {/* Parts grid */}
@@ -164,7 +164,7 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
 
           {filteredParts.length === 0 && (
             <div className="col-span-2 text-center py-4 text-muted-foreground">
-              <p className="text-sm">No parts available</p>
+              <p className="text-sm">Inga delar här</p>
             </div>
           )}
         </div>

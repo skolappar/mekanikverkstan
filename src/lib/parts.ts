@@ -29,7 +29,7 @@ export const PARTS: PartDefinition[] = [
   // Balls & Rolling Objects
   {
     id: 'bowling-ball',
-    name: 'Bowling Ball',
+    name: 'Bowlingklot',
     category: 'balls',
     icon: '🎳',
     color: '#1a1a2e',
@@ -40,11 +40,11 @@ export const PARTS: PartDefinition[] = [
     restitution: 0.3,
     friction: 0.8,
     density: 0.008,
-    description: 'Heavy ball with low bounce'
+    description: 'Tungt klot som knappt studsar'
   },
   {
     id: 'basketball',
-    name: 'Basketball',
+    name: 'Basketboll',
     category: 'balls',
     icon: '🏀',
     color: '#ff6b35',
@@ -55,11 +55,11 @@ export const PARTS: PartDefinition[] = [
     restitution: 0.8,
     friction: 0.5,
     density: 0.002,
-    description: 'Medium weight, very bouncy'
+    description: 'Mellantung och studsar mycket'
   },
   {
     id: 'tennis-ball',
-    name: 'Tennis Ball',
+    name: 'Tennisboll',
     category: 'balls',
     icon: '🎾',
     color: '#c8e600',
@@ -70,11 +70,11 @@ export const PARTS: PartDefinition[] = [
     restitution: 0.9,
     friction: 0.4,
     density: 0.001,
-    description: 'Light and super bouncy'
+    description: 'Lätt och superstudsig'
   },
   {
     id: 'baseball',
-    name: 'Baseball',
+    name: 'Baseboll',
     category: 'balls',
     icon: '⚾',
     color: '#f5f5f5',
@@ -85,11 +85,11 @@ export const PARTS: PartDefinition[] = [
     restitution: 0.5,
     friction: 0.6,
     density: 0.003,
-    description: 'Small with medium bounce'
+    description: 'Liten och studsar lagom'
   },
   {
     id: 'cannonball',
-    name: 'Cannonball',
+    name: 'Kanonkula',
     category: 'balls',
     icon: '⚫',
     color: '#2d2d2d',
@@ -100,13 +100,13 @@ export const PARTS: PartDefinition[] = [
     restitution: 0.1,
     friction: 0.9,
     density: 0.015,
-    description: 'Very heavy, almost no bounce'
+    description: 'Jättetung och studsar nästan inte alls'
   },
 
   // Ramps & Surfaces
   {
     id: 'wooden-ramp',
-    name: 'Wooden Ramp',
+    name: 'Träramp',
     category: 'ramps',
     icon: '📐',
     color: '#8b4513',
@@ -114,11 +114,11 @@ export const PARTS: PartDefinition[] = [
     height: 15,
     isStatic: true,
     friction: 0.5,
-    description: 'Angled surface for rolling'
+    description: 'Lutande yta att rulla på'
   },
   {
     id: 'metal-platform',
-    name: 'Metal Platform',
+    name: 'Plattform',
     category: 'ramps',
     icon: '▬',
     color: '#708090',
@@ -126,11 +126,11 @@ export const PARTS: PartDefinition[] = [
     height: 12,
     isStatic: true,
     friction: 0.3,
-    description: 'Sturdy flat surface'
+    description: 'Stadig och platt yta av metall'
   },
   {
     id: 'trampoline',
-    name: 'Trampoline',
+    name: 'Studsmatta',
     category: 'ramps',
     icon: '🔲',
     color: '#00bcd4',
@@ -139,11 +139,11 @@ export const PARTS: PartDefinition[] = [
     isStatic: true,
     restitution: 1.5,
     friction: 0.2,
-    description: 'Super bouncy surface'
+    description: 'Superstudsig yta'
   },
   {
     id: 'conveyor-left',
-    name: 'Conveyor (Left)',
+    name: 'Rullband (vänster)',
     category: 'ramps',
     icon: '⬅️',
     color: '#607d8b',
@@ -152,11 +152,11 @@ export const PARTS: PartDefinition[] = [
     isStatic: true,
     friction: 1.0,
     specialBehavior: 'conveyor-left',
-    description: 'Moves objects to the left'
+    description: 'Flyttar saker åt vänster'
   },
   {
     id: 'conveyor-right',
-    name: 'Conveyor (Right)',
+    name: 'Rullband (höger)',
     category: 'ramps',
     icon: '➡️',
     color: '#607d8b',
@@ -165,11 +165,11 @@ export const PARTS: PartDefinition[] = [
     isStatic: true,
     friction: 1.0,
     specialBehavior: 'conveyor-right',
-    description: 'Moves objects to the right'
+    description: 'Flyttar saker åt höger'
   },
   {
     id: 'slide',
-    name: 'Curved Slide',
+    name: 'Rutschkana',
     category: 'ramps',
     icon: '〰️',
     color: '#9c27b0',
@@ -177,13 +177,13 @@ export const PARTS: PartDefinition[] = [
     height: 80,
     isStatic: true,
     friction: 0.2,
-    description: 'Curved path for objects'
+    description: 'Böjd bana för saker'
   },
 
   // Mechanical Parts
   {
     id: 'gear-large',
-    name: 'Large Gear',
+    name: 'Stort kugghjul',
     category: 'mechanical',
     icon: '⚙️',
     color: '#ffc107',
@@ -194,11 +194,11 @@ export const PARTS: PartDefinition[] = [
     isStatic: false,
     friction: 0.8,
     density: 0.004,
-    description: 'Rotating gear mechanism'
+    description: 'Kugghjul som snurrar'
   },
   {
     id: 'gear-small',
-    name: 'Small Gear',
+    name: 'Litet kugghjul',
     category: 'mechanical',
     icon: '⚙️',
     color: '#ffeb3b',
@@ -209,11 +209,11 @@ export const PARTS: PartDefinition[] = [
     isStatic: false,
     friction: 0.8,
     density: 0.003,
-    description: 'Small rotating gear'
+    description: 'Litet kugghjul som snurrar'
   },
   {
     id: 'seesaw',
-    name: 'See-Saw',
+    name: 'Gungbräda',
     category: 'mechanical',
     icon: '⚖️',
     color: '#795548',
@@ -222,11 +222,11 @@ export const PARTS: PartDefinition[] = [
     isStatic: false,
     friction: 0.6,
     density: 0.002,
-    description: 'Pivoting lever'
+    description: 'Vippar upp och ner'
   },
   {
     id: 'spring',
-    name: 'Spring',
+    name: 'Fjäder',
     category: 'mechanical',
     icon: '🔩',
     color: '#4caf50',
@@ -234,11 +234,11 @@ export const PARTS: PartDefinition[] = [
     height: 50,
     isStatic: true,
     restitution: 2.0,
-    description: 'Launches objects upward'
+    description: 'Skjuter saker uppåt'
   },
   {
     id: 'fan',
-    name: 'Fan',
+    name: 'Fläkt',
     category: 'mechanical',
     icon: '🌀',
     color: '#2196f3',
@@ -246,11 +246,11 @@ export const PARTS: PartDefinition[] = [
     height: 50,
     isStatic: true,
     specialBehavior: 'fan',
-    description: 'Blows objects away'
+    description: 'Blåser bort saker'
   },
   {
     id: 'pulley',
-    name: 'Pulley',
+    name: 'Trissa',
     category: 'mechanical',
     icon: '🔄',
     color: '#9e9e9e',
@@ -259,13 +259,13 @@ export const PARTS: PartDefinition[] = [
     isCircle: true,
     radius: 20,
     isStatic: true,
-    description: 'Redirects rope and force'
+    description: 'Ändrar riktning på rep och kraft'
   },
 
   // Interactive Elements
   {
     id: 'balloon-red',
-    name: 'Red Balloon',
+    name: 'Röd ballong',
     category: 'interactive',
     icon: '🎈',
     color: '#f44336',
@@ -275,11 +275,11 @@ export const PARTS: PartDefinition[] = [
     radius: 17,
     density: 0.0001,
     specialBehavior: 'balloon',
-    description: 'Floats upward, can pop'
+    description: 'Svävar uppåt och kan spricka'
   },
   {
     id: 'balloon-blue',
-    name: 'Blue Balloon',
+    name: 'Blå ballong',
     category: 'interactive',
     icon: '🎈',
     color: '#2196f3',
@@ -289,11 +289,11 @@ export const PARTS: PartDefinition[] = [
     radius: 17,
     density: 0.0001,
     specialBehavior: 'balloon',
-    description: 'Floats upward, can pop'
+    description: 'Svävar uppåt och kan spricka'
   },
   {
     id: 'scissors',
-    name: 'Scissors',
+    name: 'Sax',
     category: 'interactive',
     icon: '✂️',
     color: '#e91e63',
@@ -302,11 +302,11 @@ export const PARTS: PartDefinition[] = [
     isStatic: true,
     isSensor: true,
     specialBehavior: 'scissors',
-    description: 'Cuts ropes and pops balloons'
+    description: 'Klipper rep och spräcker ballonger'
   },
   {
     id: 'domino',
-    name: 'Domino',
+    name: 'Dominobricka',
     category: 'interactive',
     icon: '🀄',
     color: '#3f51b5',
@@ -315,11 +315,11 @@ export const PARTS: PartDefinition[] = [
     isStatic: false,
     friction: 0.8,
     density: 0.003,
-    description: 'Falls and triggers chain reactions'
+    description: 'Välter och startar kedjereaktioner'
   },
   {
     id: 'boxing-glove',
-    name: 'Boxing Glove',
+    name: 'Boxhandske',
     category: 'interactive',
     icon: '🥊',
     color: '#d32f2f',
@@ -327,11 +327,11 @@ export const PARTS: PartDefinition[] = [
     height: 35,
     isStatic: true,
     specialBehavior: 'boxing-glove',
-    description: 'Punches objects when triggered'
+    description: 'Slår till saker när den sätts igång'
   },
   {
     id: 'bucket',
-    name: 'Bucket',
+    name: 'Hink',
     category: 'interactive',
     icon: '🪣',
     color: '#795548',
@@ -340,13 +340,13 @@ export const PARTS: PartDefinition[] = [
     isStatic: true,
     isSensor: true,
     specialBehavior: 'bucket',
-    description: 'Goal - catch objects here'
+    description: 'Målet – fånga saker här'
   },
 
   // Explosive & Special
   {
     id: 'cannon',
-    name: 'Cannon',
+    name: 'Kanon',
     category: 'explosive',
     icon: '💣',
     color: '#424242',
@@ -354,11 +354,11 @@ export const PARTS: PartDefinition[] = [
     height: 35,
     isStatic: true,
     specialBehavior: 'cannon',
-    description: 'Shoots cannonballs'
+    description: 'Skjuter kanonkulor'
   },
   {
     id: 'rocket',
-    name: 'Rocket',
+    name: 'Raket',
     category: 'explosive',
     icon: '🚀',
     color: '#ff5722',
@@ -367,11 +367,11 @@ export const PARTS: PartDefinition[] = [
     isStatic: false,
     density: 0.002,
     specialBehavior: 'rocket',
-    description: 'Flies upward when lit'
+    description: 'Flyger uppåt när den tänds'
   },
   {
     id: 'dynamite',
-    name: 'Dynamite',
+    name: 'Dynamit',
     category: 'explosive',
     icon: '🧨',
     color: '#b71c1c',
@@ -379,7 +379,7 @@ export const PARTS: PartDefinition[] = [
     height: 45,
     isStatic: true,
     specialBehavior: 'dynamite',
-    description: 'Explodes and pushes objects'
+    description: 'Exploderar och knuffar undan saker'
   },
   {
     id: 'magnet',
@@ -391,13 +391,13 @@ export const PARTS: PartDefinition[] = [
     height: 30,
     isStatic: true,
     specialBehavior: 'magnet',
-    description: 'Attracts metal objects'
+    description: 'Drar till sig saker av metall'
   },
 
   // Electrical
   {
     id: 'switch',
-    name: 'Switch',
+    name: 'Strömbrytare',
     category: 'electrical',
     icon: '🔘',
     color: '#4caf50',
@@ -406,11 +406,11 @@ export const PARTS: PartDefinition[] = [
     isStatic: true,
     isSensor: true,
     specialBehavior: 'switch',
-    description: 'Activates connected parts'
+    description: 'Sätter igång delar som sitter ihop med den'
   },
   {
     id: 'button',
-    name: 'Button',
+    name: 'Knapp',
     category: 'electrical',
     icon: '🔴',
     color: '#f44336',
@@ -421,7 +421,7 @@ export const PARTS: PartDefinition[] = [
     isStatic: true,
     isSensor: true,
     specialBehavior: 'button',
-    description: 'Press to trigger actions'
+    description: 'Tryck för att sätta igång något'
   },
   {
     id: 'motor',
@@ -433,11 +433,11 @@ export const PARTS: PartDefinition[] = [
     height: 40,
     isStatic: true,
     specialBehavior: 'motor',
-    description: 'Spins connected parts'
+    description: 'Snurrar delar som sitter ihop med den'
   },
   {
     id: 'light-sensor',
-    name: 'Light Sensor',
+    name: 'Ljussensor',
     category: 'electrical',
     icon: '💡',
     color: '#ffeb3b',
@@ -448,17 +448,17 @@ export const PARTS: PartDefinition[] = [
     isStatic: true,
     isSensor: true,
     specialBehavior: 'light-sensor',
-    description: 'Detects when lit up'
+    description: 'Lyser när något når fram till den'
   },
 ];
 
 export const CATEGORIES: { id: PartCategory; name: string; icon: string }[] = [
-  { id: 'balls', name: 'Balls', icon: '🏀' },
-  { id: 'ramps', name: 'Ramps', icon: '📐' },
-  { id: 'mechanical', name: 'Mechanical', icon: '⚙️' },
-  { id: 'interactive', name: 'Interactive', icon: '🎈' },
-  { id: 'explosive', name: 'Explosive', icon: '💥' },
-  { id: 'electrical', name: 'Electrical', icon: '⚡' },
+  { id: 'balls', name: 'Bollar', icon: '🏀' },
+  { id: 'ramps', name: 'Ramper', icon: '📐' },
+  { id: 'mechanical', name: 'Mekanik', icon: '⚙️' },
+  { id: 'interactive', name: 'Prylar', icon: '🎈' },
+  { id: 'explosive', name: 'Explosivt', icon: '💥' },
+  { id: 'electrical', name: 'El', icon: '⚡' },
 ];
 
 export function getPartById(id: string): PartDefinition | undefined {

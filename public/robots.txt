@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://contraption.lovable.app/sitemap.xml
+Sitemap: https://uppfinnarlabbet.skolappar.org/sitemap.xml

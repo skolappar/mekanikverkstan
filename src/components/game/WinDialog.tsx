@@ -34,10 +34,10 @@ export const WinDialog: React.FC<WinDialogProps> = ({
         <div className="py-6">
           <div className="text-6xl mb-4 animate-bounce">🎉</div>
           <h2 className="text-3xl font-bold bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500 bg-clip-text text-transparent">
-            Level Complete!
+            Banan är klar!
           </h2>
           <p className="text-muted-foreground mt-2">
-            You completed "{level.name}"
+            Du klarade ”{level.name}”
           </p>
         </div>
 
@@ -94,7 +94,7 @@ export const WinDialog: React.FC<WinDialogProps> = ({
             className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
             size="lg"
           >
-            Next Level
+            Nästa bana
             <ChevronRight className="w-5 h-5 ml-2" />
           </Button>
           <div className="flex gap-2">
@@ -104,7 +104,7 @@ export const WinDialog: React.FC<WinDialogProps> = ({
               className="flex-1"
             >
               <RotateCcw className="w-4 h-4 mr-2" />
-              Replay
+              Spela igen
             </Button>
             <Button
               onClick={onGoToMenu}
@@ -112,7 +112,7 @@ export const WinDialog: React.FC<WinDialogProps> = ({
               className="flex-1"
             >
               <Home className="w-4 h-4 mr-2" />
-              Menu
+              Meny
             </Button>
           </div>
         </div>

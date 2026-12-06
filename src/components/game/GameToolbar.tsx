@@ -94,7 +94,7 @@ export const GameToolbar: React.FC<GameToolbarProps> = ({
           {mode === 'puzzle' && levelNumber && (
             <>
               <span className="text-sm font-bold text-primary">
-                Level {levelNumber}
+                Bana {levelNumber}
               </span>
               <span className="text-sm text-muted-foreground">
                 {levelName}
@@ -116,7 +116,7 @@ export const GameToolbar: React.FC<GameToolbarProps> = ({
           )}
           {mode === 'sandbox' && (
             <span className="text-sm font-bold text-accent">
-              Sandbox Mode
+              Fritt bygge
             </span>
           )}
         </div>
@@ -132,7 +132,7 @@ export const GameToolbar: React.FC<GameToolbarProps> = ({
             className="bg-game-success hover:bg-game-success/90 text-primary-foreground gap-1.5"
           >
             <Play className="h-4 w-4" />
-            Start
+            Starta
           </Button>
         )}
         
@@ -144,7 +144,7 @@ export const GameToolbar: React.FC<GameToolbarProps> = ({
             className="gap-1.5"
           >
             <Pause className="h-4 w-4" />
-            Pause
+            Paus
           </Button>
         )}
         
@@ -155,7 +155,7 @@ export const GameToolbar: React.FC<GameToolbarProps> = ({
             className="bg-game-success hover:bg-game-success/90 text-primary-foreground gap-1.5"
           >
             <Play className="h-4 w-4" />
-            Resume
+            Fortsätt
           </Button>
         )}
 
@@ -168,7 +168,7 @@ export const GameToolbar: React.FC<GameToolbarProps> = ({
             className="gap-1.5 border-border"
           >
             <RotateCcw className="h-4 w-4" />
-            Reset
+            Börja om
           </Button>
         )}
 
@@ -181,13 +181,13 @@ export const GameToolbar: React.FC<GameToolbarProps> = ({
             className="gap-1.5 border-destructive/50 text-destructive hover:bg-destructive/10"
           >
             <Trash2 className="h-4 w-4" />
-            Clear
+            Rensa
           </Button>
         )}
 
         {/* Speed Slider */}
         <div className="flex items-center gap-2 ml-4">
-          <span className="text-xs text-muted-foreground">Speed</span>
+          <span className="text-xs text-muted-foreground">Fart</span>
           <Slider
             value={[simulationSpeed]}
             onValueChange={([value]) => onSpeedChange(value)}

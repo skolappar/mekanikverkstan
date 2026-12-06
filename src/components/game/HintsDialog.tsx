@@ -37,7 +37,7 @@ export const HintsDialog: React.FC<HintsDialogProps> = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Lightbulb className="w-5 h-5 text-yellow-500" />
-            Hints for Level {level.id}
+            Tips för bana {level.id}
           </DialogTitle>
         </DialogHeader>
 
@@ -45,7 +45,7 @@ export const HintsDialog: React.FC<HintsDialogProps> = ({
           {/* Objectives */}
           <div className="p-4 bg-muted/50 rounded-lg">
             <h3 className="font-semibold mb-2 flex items-center gap-2">
-              🎯 Objectives
+              🎯 Uppdrag
             </h3>
             <ul className="space-y-1">
               {level.objectives.map((obj, idx) => (
@@ -61,7 +61,7 @@ export const HintsDialog: React.FC<HintsDialogProps> = ({
           <div className="p-4 bg-amber-900/30 rounded-lg border border-amber-600/50">
             <h3 className="font-semibold mb-2 flex items-center gap-2 text-amber-200">
               <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-              Star Ratings
+              Stjärnor
             </h3>
             <ul className="space-y-1 text-sm text-amber-100">
               <li className="flex items-center gap-2">
@@ -85,7 +85,7 @@ export const HintsDialog: React.FC<HintsDialogProps> = ({
           {/* Hints */}
           <div className="space-y-2">
             <h3 className="font-semibold flex items-center gap-2">
-              💡 Hints
+              💡 Tips
             </h3>
             {level.hints.map((hint, idx) => (
               <button
@@ -104,13 +104,13 @@ export const HintsDialog: React.FC<HintsDialogProps> = ({
                 </span>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-foreground/70 mb-1">
-                    Hint {idx + 1}
+                    Tips {idx + 1}
                   </p>
                   {revealedHints.includes(idx) ? (
                     <p className="text-sm text-sky-100">{hint}</p>
                   ) : (
                     <p className="text-sm italic text-foreground/50">
-                      Click to reveal...
+                      Klicka för att visa...
                     </p>
                   )}
                 </div>

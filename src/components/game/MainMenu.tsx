@@ -49,26 +49,27 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         <div className="mb-8">
           <h1 className="text-6xl md:text-8xl font-black text-white drop-shadow-2xl mb-4">
             <span className="inline-block animate-bounce" style={{ animationDelay: '0s' }}>🔧</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.1s' }}>C</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.15s' }}>o</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.2s' }}>n</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.25s' }}>t</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.3s' }}>r</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.35s' }}>a</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.4s' }}>p</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.45s' }}>t</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.5s' }}>i</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.55s' }}>o</span>
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.6s' }}>n</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.1s' }}>U</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.15s' }}>p</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.2s' }}>p</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.25s' }}>f</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.3s' }}>i</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.35s' }}>n</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.4s' }}>n</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.45s' }}>a</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.5s' }}>r</span>
           </h1>
           <h2 className="text-3xl md:text-4xl font-bold text-white/90 drop-shadow-lg">
-            <span className="inline-block animate-bounce" style={{ animationDelay: '0.7s' }}>L</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.7s' }}>l</span>
             <span className="inline-block animate-bounce" style={{ animationDelay: '0.75s' }}>a</span>
             <span className="inline-block animate-bounce" style={{ animationDelay: '0.8s' }}>b</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.85s' }}>b</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.9s' }}>e</span>
+            <span className="inline-block animate-bounce" style={{ animationDelay: '0.95s' }}>t</span>
             <span className="mx-2">🧪</span>
           </h2>
           <p className="text-xl text-white/70 mt-4">
-            Build amazing physics machines!
+            Bygg galna maskiner med riktig fysik!
           </p>
         </div>
 
@@ -80,7 +81,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               <span className="font-bold">{progress.completedLevels.length}</span>
               <span className="text-white/70">/ {LEVELS.length}</span>
             </div>
-            <p className="text-xs text-white/60">Levels</p>
+            <p className="text-xs text-white/60">Banor</p>
           </div>
           <div className="bg-white/20 backdrop-blur-sm rounded-xl px-6 py-3 text-white">
             <div className="flex items-center gap-2">
@@ -88,7 +89,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               <span className="font-bold">{totalStars}</span>
               <span className="text-white/70">/ {maxStars}</span>
             </div>
-            <p className="text-xs text-white/60">Stars</p>
+            <p className="text-xs text-white/60">Stjärnor</p>
           </div>
         </div>
 
@@ -100,7 +101,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             className="w-full h-16 text-xl bg-gradient-to-r from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 shadow-xl hover:shadow-2xl transition-all hover:scale-105"
           >
             <Play className="w-6 h-6 mr-3" />
-            Play Puzzles
+            Spela banor
           </Button>
 
           <Button
@@ -109,19 +110,19 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             className="w-full h-16 text-xl bg-gradient-to-r from-orange-400 to-red-500 hover:from-orange-500 hover:to-red-600 shadow-xl hover:shadow-2xl transition-all hover:scale-105"
           >
             <Wrench className="w-6 h-6 mr-3" />
-            Sandbox Mode
+            Fritt bygge
           </Button>
         </div>
 
         {/* Instructions */}
         <p className="text-white/60 text-sm mt-8">
-          Drag parts • Build machines • Solve puzzles!
+          Dra delar • Bygg maskiner • Lös uppdrag!
         </p>
 
         {/* Credits & Links */}
         <div className="mt-8 space-y-2">
           <p className="text-white/50 text-xs">
-            Featured on{' '}
+            Finns på{' '}
             <a 
               href="https://www.skolappar.com" 
               target="_blank" 
@@ -132,7 +133,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             </a>
           </p>
           <p className="text-white/40 text-xs">
-            Created by{' '}
+            Skapad av{' '}
             <a 
               href="https://twitter.com/magnusfroste" 
               target="_blank" 
@@ -148,7 +149,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               rel="noopener noreferrer" 
               className="hover:text-white/60 transition-colors"
             >
-              MIT License
+              MIT-licens
             </a>
           </p>
         </div>

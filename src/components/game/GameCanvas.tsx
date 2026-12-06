@@ -793,7 +793,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           onClick={resetZoom}
           className="absolute top-2 right-2 z-20 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-lg border border-border text-sm font-medium hover:bg-white transition-colors flex items-center gap-1"
         >
-          <span>🔍</span> Reset View
+          <span>🔍</span> Visa hela planen
         </button>
       )}
       

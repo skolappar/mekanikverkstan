@@ -108,10 +108,10 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
         <div className="flex-1 min-w-0 px-2">
           {mode === 'puzzle' && levelNumber ? (
             <div className="text-sm font-semibold truncate">
-              L{levelNumber}: {levelName}
+              Bana {levelNumber}: {levelName}
             </div>
           ) : (
-            <div className="text-sm font-semibold">Sandbox</div>
+            <div className="text-sm font-semibold">Fritt bygge</div>
           )}
         </div>
 
@@ -205,7 +205,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
           <DropdownMenuContent align="end" className="w-56">
             {/* Speed control */}
             <div className="px-3 py-2">
-              <div className="text-xs text-muted-foreground mb-2">Speed: {simulationSpeed}x</div>
+              <div className="text-xs text-muted-foreground mb-2">Fart: {simulationSpeed}x</div>
               <Slider
                 value={[simulationSpeed]}
                 onValueChange={([value]) => onSpeedChange(value)}
@@ -221,7 +221,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
               <>
                 <DropdownMenuItem onClick={onShowHints}>
                   <Lightbulb className="h-4 w-4 mr-2" />
-                  Show Hints
+                  Visa tips
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
               </>
@@ -229,11 +229,11 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
             
             <DropdownMenuItem onClick={onToggleSound}>
               {soundEnabled ? <Volume2 className="h-4 w-4 mr-2" /> : <VolumeX className="h-4 w-4 mr-2" />}
-              {soundEnabled ? 'Sound: On' : 'Sound: Off'}
+              {soundEnabled ? 'Ljud: på' : 'Ljud: av'}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onToggleMusic}>
               {musicEnabled ? <Music className="h-4 w-4 mr-2" /> : <Music2 className="h-4 w-4 mr-2" />}
-              {musicEnabled ? 'Music: On' : 'Music: Off'}
+              {musicEnabled ? 'Musik: på' : 'Musik: av'}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -252,7 +252,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
           className="bg-game-success hover:bg-game-success/90 text-primary-foreground gap-1.5"
         >
           <Play className="h-4 w-4" />
-          Start
+          Starta
         </Button>
       )}
       
@@ -264,7 +264,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
           className="gap-1.5"
         >
           <Pause className="h-4 w-4" />
-          Pause
+          Paus
         </Button>
       )}
       
@@ -275,7 +275,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
           className="bg-game-success hover:bg-game-success/90 text-primary-foreground gap-1.5"
         >
           <Play className="h-4 w-4" />
-          Resume
+          Fortsätt
         </Button>
       )}
 
@@ -287,7 +287,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
           className="gap-1.5 border-border"
         >
           <RotateCcw className="h-4 w-4" />
-          Reset
+          Börja om
         </Button>
       )}
 
@@ -299,7 +299,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
           className="gap-1.5 border-destructive/50 text-destructive hover:bg-destructive/10"
         >
           <Trash2 className="h-4 w-4" />
-          Clear
+          Rensa
         </Button>
       )}
 
@@ -312,7 +312,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
             variant="ghost"
             disabled={!canUndo}
             className="h-8 w-8"
-            title="Undo (Ctrl+Z)"
+            title="Ångra (Ctrl+Z)"
           >
             <Undo2 className="h-4 w-4" />
           </Button>
@@ -322,7 +322,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
             variant="ghost"
             disabled={!canRedo}
             className="h-8 w-8"
-            title="Redo (Ctrl+Y)"
+            title="Gör om (Ctrl+Y)"
           >
             <Redo2 className="h-4 w-4" />
           </Button>
@@ -331,7 +331,7 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
 
       {/* Speed Slider */}
       <div className="flex items-center gap-2 ml-2">
-        <span className="text-xs text-muted-foreground">Speed</span>
+        <span className="text-xs text-muted-foreground">Fart</span>
         <Slider
           value={[simulationSpeed]}
           onValueChange={([value]) => onSpeedChange(value)}

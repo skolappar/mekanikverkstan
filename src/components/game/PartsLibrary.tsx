@@ -53,7 +53,7 @@ export const PartsLibrary: React.FC<PartsLibraryProps> = ({
         className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-card/95 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg border border-border flex items-center gap-2 hover:bg-secondary transition-colors"
       >
         <ChevronUp className="h-4 w-4" />
-        <span className="text-sm font-medium">Parts</span>
+        <span className="text-sm font-medium">Delar</span>
       </button>
     );
   }
@@ -139,7 +139,7 @@ export const PartsLibrary: React.FC<PartsLibraryProps> = ({
 
           {filteredParts.length === 0 && (
             <div className="text-center py-4 text-muted-foreground w-full">
-              <p className="text-sm">No parts available in this category</p>
+              <p className="text-sm">Det finns inga delar i den här gruppen</p>
             </div>
           )}
         </div>

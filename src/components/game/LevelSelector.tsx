@@ -1,5 +1,5 @@
 import React from 'react';
-import { LEVELS, Level } from '@/lib/levels';
+import { LEVELS, Level, DIFFICULTY_LABELS } from '@/lib/levels';
 import { GameProgress } from '@/hooks/useGameState';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -50,9 +50,9 @@ export const LevelSelector: React.FC<LevelSelectorProps> = ({
         <div className="p-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-3xl font-bold">🎮 Select Level</h2>
+              <h2 className="text-3xl font-bold">🎮 Välj bana</h2>
               <p className="text-white/80 mt-1">
-                {progress.completedLevels.length} of {LEVELS.length} levels completed
+                {progress.completedLevels.length} av {LEVELS.length} banor klarade
               </p>
             </div>
             <Button
@@ -81,7 +81,7 @@ export const LevelSelector: React.FC<LevelSelectorProps> = ({
                       "px-4 py-2 rounded-full bg-gradient-to-r text-white font-bold",
                       style.bg
                     )}>
-                      {style.icon} {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
+                      {style.icon} {DIFFICULTY_LABELS[difficulty]}
                     </div>
                     <div className="flex-1 h-px bg-border" />
                   </div>

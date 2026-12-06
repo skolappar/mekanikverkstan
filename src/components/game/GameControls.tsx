@@ -62,7 +62,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
             className="gap-2 bg-green-500 hover:bg-green-600 text-white"
           >
             <Play className="w-5 h-5" />
-            Run
+            Kör
           </Button>
         )}
 
@@ -74,7 +74,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
             className="gap-2"
           >
             <Pause className="w-5 h-5" />
-            Pause
+            Paus
           </Button>
         )}
 
@@ -85,7 +85,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
             className="gap-2 bg-green-500 hover:bg-green-600 text-white"
           >
             <Play className="w-5 h-5" />
-            Resume
+            Fortsätt
           </Button>
         )}
 
@@ -97,14 +97,14 @@ export const GameControls: React.FC<GameControlsProps> = ({
             className="gap-2"
           >
             <RotateCcw className="w-5 h-5" />
-            Reset
+            Börja om
           </Button>
         )}
       </div>
 
       {/* Speed Control */}
       <div className="flex items-center gap-2 px-3 border-l border-border">
-        <span className="text-sm font-medium text-muted-foreground">Speed:</span>
+        <span className="text-sm font-medium text-muted-foreground">Fart:</span>
         <div className="w-24">
           <Slider
             value={[simulationSpeed]}
@@ -127,7 +127,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
           className="gap-1 text-destructive border-destructive/30 hover:bg-destructive/10"
         >
           <Trash2 className="w-4 h-4" />
-          Clear
+          Rensa
         </Button>
       )}
 

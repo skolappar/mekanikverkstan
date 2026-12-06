@@ -84,7 +84,7 @@ export const MobilePartsTray: React.FC<MobilePartsTrayProps> = ({
         className="absolute -top-8 left-1/2 -translate-x-1/2 h-8 px-4 bg-card border border-border border-b-0 rounded-t-lg"
       >
         {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
-        <span className="ml-1 text-xs">Parts</span>
+        <span className="ml-1 text-xs">Delar</span>
       </Button>
 
       {/* Parts row */}

@@ -30,15 +30,22 @@ export interface Level {
   };
 }
 
+export const DIFFICULTY_LABELS: Record<Level['difficulty'], string> = {
+  easy: 'Lätt',
+  medium: 'Medel',
+  hard: 'Svår',
+  expert: 'Expert',
+};
+
 export const LEVELS: Level[] = [
   // Tutorial Levels (1-5)
   {
     id: 1,
-    name: 'First Roll',
-    description: 'Get the ball into the bucket using a simple ramp.',
+    name: 'Första rullningen',
+    description: 'Få bollen i hinken med hjälp av en enkel ramp.',
     difficulty: 'easy',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 1, description: 'Get the ball into the bucket' }
+      { type: 'catch', targetId: 'bucket', count: 1, description: 'Få bollen i hinken' }
     ],
     preplacedParts: [
       { partId: 'basketball', x: 100, y: 100, angle: 0, isLocked: true },
@@ -47,23 +54,23 @@ export const LEVELS: Level[] = [
     availableParts: ['wooden-ramp', 'metal-platform'],
     partLimits: { 'wooden-ramp': 2, 'metal-platform': 2 },
     hints: [
-      'Place a ramp under the ball',
-      'Angle the ramp toward the bucket',
-      'You can rotate parts by dragging the handle'
+      'Lägg en ramp under bollen',
+      'Luta rampen mot hinken',
+      'Du kan vrida delar genom att dra i det runda handtaget'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use only 2 parts',
-      three: 'Use only 1 ramp'
+      one: 'Klara banan',
+      two: 'Använd bara 2 delar',
+      three: 'Använd bara 1 ramp'
     }
   },
   {
     id: 2,
-    name: 'Bounce House',
-    description: 'Use the trampoline to bounce the ball into the goal.',
+    name: 'Studsborgen',
+    description: 'Använd studsmattan och studsa bollen in i målet.',
     difficulty: 'easy',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 1, description: 'Bounce the ball into the bucket' }
+      { type: 'catch', targetId: 'bucket', count: 1, description: 'Studsa bollen i hinken' }
     ],
     preplacedParts: [
       { partId: 'tennis-ball', x: 150, y: 80, angle: 0, isLocked: true },
@@ -72,23 +79,23 @@ export const LEVELS: Level[] = [
     availableParts: ['trampoline', 'wooden-ramp', 'metal-platform'],
     partLimits: { 'trampoline': 2, 'wooden-ramp': 2, 'metal-platform': 2 },
     hints: [
-      'Trampolines bounce objects high',
-      'Position the trampoline to redirect the ball',
-      'Tennis balls are extra bouncy!'
+      'Studsmattor får saker att studsa högt',
+      'Ställ studsmattan så att bollen byter håll',
+      'Tennisbollar studsar extra mycket!'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use only 1 trampoline',
-      three: 'Complete in under 5 seconds'
+      one: 'Klara banan',
+      two: 'Använd bara 1 studsmatta',
+      three: 'Klara det på under 5 sekunder'
     }
   },
   {
     id: 3,
-    name: 'Pop Goes the Balloon',
-    description: 'Pop all the balloons to complete the level.',
+    name: 'Pang på ballongen',
+    description: 'Spräck alla ballonger för att klara banan.',
     difficulty: 'easy',
     objectives: [
-      { type: 'pop', count: 3, description: 'Pop all 3 balloons' }
+      { type: 'pop', count: 3, description: 'Spräck alla 3 ballonger' }
     ],
     preplacedParts: [
       { partId: 'bowling-ball', x: 100, y: 100, angle: 0, isLocked: true },
@@ -98,23 +105,23 @@ export const LEVELS: Level[] = [
     ],
     availableParts: ['scissors', 'wooden-ramp', 'metal-platform'],
     hints: [
-      'Scissors pop balloons on contact',
-      'Drop the ball onto the scissors to activate them',
-      'Heavy balls fall faster'
+      'Saxar spräcker ballonger när de nuddar dem',
+      'Släpp bollen på saxen så sätter den igång',
+      'Tunga bollar knuffar hårdare'
     ],
     stars: {
-      one: 'Pop all balloons',
-      two: 'Use only 2 parts',
-      three: 'Pop all in one chain reaction'
+      one: 'Spräck alla ballonger',
+      two: 'Använd bara 2 delar',
+      three: 'Spräck alla i en enda kedjereaktion'
     }
   },
   {
     id: 4,
-    name: 'Domino Effect',
-    description: 'Set up dominoes to create a chain reaction.',
+    name: 'Dominoeffekten',
+    description: 'Ställ upp dominobrickor som välter varandra, en efter en – en kedjereaktion.',
     difficulty: 'easy',
     objectives: [
-      { type: 'activate', targetId: 'button', count: 1, description: 'Trigger the button' }
+      { type: 'activate', targetId: 'button', count: 1, description: 'Tryck på knappen' }
     ],
     preplacedParts: [
       { partId: 'basketball', x: 80, y: 100, angle: 0, isLocked: true },
@@ -123,23 +130,23 @@ export const LEVELS: Level[] = [
     availableParts: ['domino', 'wooden-ramp'],
     partLimits: { 'domino': 8, 'wooden-ramp': 2 },
     hints: [
-      'Dominoes fall and hit each other',
-      'Space them close enough to chain',
-      'The last domino should hit the button'
+      'Dominobrickor välter och knuffar på varandra',
+      'Ställ dem så tätt att de når varandra',
+      'Den sista brickan ska träffa knappen'
     ],
     stars: {
-      one: 'Trigger the button',
-      two: 'Use at least 5 dominoes',
-      three: 'Use exactly 7 dominoes'
+      one: 'Tryck på knappen',
+      two: 'Använd minst 5 dominobrickor',
+      three: 'Använd exakt 7 dominobrickor'
     }
   },
   {
     id: 5,
-    name: 'Spring Launch',
-    description: 'Use springs to launch the ball to great heights!',
+    name: 'Fjäderskuttet',
+    description: 'Använd fjädrar och skjut upp bollen högt!',
     difficulty: 'easy',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 1, description: 'Launch the ball into the bucket' }
+      { type: 'catch', targetId: 'bucket', count: 1, description: 'Skjut upp bollen i hinken' }
     ],
     preplacedParts: [
       { partId: 'baseball', x: 100, y: 350, angle: 0, isLocked: true },
@@ -148,25 +155,25 @@ export const LEVELS: Level[] = [
     availableParts: ['spring', 'wooden-ramp', 'metal-platform'],
     partLimits: { 'spring': 2, 'wooden-ramp': 3, 'metal-platform': 2 },
     hints: [
-      'Springs launch objects upward',
-      'Roll the ball onto the spring',
-      'Use platforms to guide the ball'
+      'Fjädrar skjuter saker uppåt',
+      'Rulla bollen till fjädern',
+      'Använd plattformar för att leda bollen'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use only 1 spring',
-      three: 'Complete in under 4 seconds'
+      one: 'Klara banan',
+      two: 'Använd bara 1 fjäder',
+      three: 'Klara det på under 4 sekunder'
     }
   },
 
   // Medium Levels (6-15)
   {
     id: 6,
-    name: 'Conveyor Madness',
-    description: 'Navigate the ball through conveyor belts.',
+    name: 'Rullbandskaos',
+    description: 'Led bollen förbi rullbanden.',
     difficulty: 'medium',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 1, description: 'Guide the ball to the bucket' }
+      { type: 'catch', targetId: 'bucket', count: 1, description: 'Led bollen till hinken' }
     ],
     preplacedParts: [
       { partId: 'tennis-ball', x: 100, y: 80, angle: 0, isLocked: true },
@@ -176,23 +183,23 @@ export const LEVELS: Level[] = [
     availableParts: ['conveyor-left', 'conveyor-right', 'wooden-ramp', 'trampoline'],
     partLimits: { 'conveyor-left': 2, 'conveyor-right': 2, 'wooden-ramp': 3, 'trampoline': 1 },
     hints: [
-      'Conveyors move objects in their direction',
-      'Chain conveyors to create paths',
-      'Use ramps to change elevation'
+      'Rullband flyttar saker åt sitt håll',
+      'Sätt rullband efter varandra så att de blir en väg',
+      'Använd ramper för att komma upp eller ner'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use only 3 conveyors',
-      three: 'Complete without trampolines'
+      one: 'Klara banan',
+      two: 'Använd bara 3 rullband',
+      three: 'Klara det utan studsmattor'
     }
   },
   {
     id: 7,
-    name: 'The See-Saw',
-    description: 'Use leverage to launch objects!',
+    name: 'Gungbrädan',
+    description: 'Låt gungbrädan slunga iväg saker!',
     difficulty: 'medium',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 1, description: 'Launch the ball into the bucket' }
+      { type: 'catch', targetId: 'bucket', count: 1, description: 'Skjut upp bollen i hinken' }
     ],
     preplacedParts: [
       { partId: 'bowling-ball', x: 100, y: 80, angle: 0, isLocked: true },
@@ -202,23 +209,23 @@ export const LEVELS: Level[] = [
     availableParts: ['seesaw', 'wooden-ramp', 'metal-platform'],
     partLimits: { 'seesaw': 1, 'wooden-ramp': 3, 'metal-platform': 2 },
     hints: [
-      'Heavy objects falling on one side launch lighter objects',
-      'Position the tennis ball on the seesaw',
-      'The bowling ball provides the force'
+      'När något tungt landar på ena sidan flyger något lätt iväg från den andra',
+      'Lägg tennisbollen på gungbrädan',
+      'Bowlingklotet ger kraften'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use only the seesaw',
-      three: 'Ball reaches bucket in under 3 seconds'
+      one: 'Klara banan',
+      two: 'Använd bara gungbrädan',
+      three: 'Bollen når hinken på under 3 sekunder'
     }
   },
   {
     id: 8,
-    name: 'Fan Power',
-    description: 'Use fans to blow objects to their destination.',
+    name: 'Fläktkraft',
+    description: 'Använd fläktar och blås saker dit de ska.',
     difficulty: 'medium',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 2, description: 'Get both balls into the bucket' }
+      { type: 'catch', targetId: 'bucket', count: 2, description: 'Få båda bollarna i hinken' }
     ],
     preplacedParts: [
       { partId: 'tennis-ball', x: 100, y: 300, angle: 0, isLocked: true },
@@ -228,23 +235,23 @@ export const LEVELS: Level[] = [
     availableParts: ['fan', 'metal-platform', 'trampoline'],
     partLimits: { 'fan': 3, 'metal-platform': 4, 'trampoline': 2 },
     hints: [
-      'Fans push objects away from them',
-      'Light objects are pushed more easily',
-      'Create a path for both balls'
+      'Fläktar blåser bort saker',
+      'Lätta saker blåser iväg lättare',
+      'Gör en väg för båda bollarna'
     ],
     stars: {
-      one: 'Get both balls in',
-      two: 'Use only 2 fans',
-      three: 'Both balls enter together'
+      one: 'Få i båda bollarna',
+      two: 'Använd bara 2 fläktar',
+      three: 'Båda bollarna landar samtidigt'
     }
   },
   {
     id: 9,
-    name: 'Gear Train',
-    description: 'Connect gears to transfer motion.',
+    name: 'Kugghjulståget',
+    description: 'Koppla ihop kugghjul så att rörelsen går vidare.',
     difficulty: 'medium',
     objectives: [
-      { type: 'activate', targetId: 'motor', count: 1, description: 'Get the gear to the motor' }
+      { type: 'activate', targetId: 'motor', count: 1, description: 'Få kugghjulet till motorn' }
     ],
     preplacedParts: [
       { partId: 'gear-large', x: 100, y: 200, angle: 0, isLocked: true },
@@ -253,23 +260,23 @@ export const LEVELS: Level[] = [
     availableParts: ['gear-small', 'gear-large', 'wooden-ramp', 'metal-platform'],
     partLimits: { 'gear-small': 4, 'gear-large': 2, 'wooden-ramp': 2, 'metal-platform': 3 },
     hints: [
-      'Gears can roll and transfer motion',
-      'Small gears roll faster',
-      'Create a gear chain'
+      'Kugghjul kan rulla och föra rörelsen vidare',
+      'Små kugghjul rullar snabbare',
+      'Bygg en kedja av kugghjul'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use only gears',
-      three: 'Use exactly 3 gears'
+      one: 'Klara banan',
+      two: 'Använd bara kugghjul',
+      three: 'Använd exakt 3 kugghjul'
     }
   },
   {
     id: 10,
-    name: 'Balloon Lift',
-    description: 'Use balloons to lift objects!',
+    name: 'Ballonghissen',
+    description: 'Använd ballonger för att lyfta saker!',
     difficulty: 'medium',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 1, description: 'Float the ball to the bucket' }
+      { type: 'catch', targetId: 'bucket', count: 1, description: 'Låt bollen sväva till hinken' }
     ],
     preplacedParts: [
       { partId: 'baseball', x: 100, y: 400, angle: 0, isLocked: true },
@@ -278,25 +285,25 @@ export const LEVELS: Level[] = [
     availableParts: ['balloon-red', 'balloon-blue', 'scissors', 'metal-platform'],
     partLimits: { 'balloon-red': 3, 'balloon-blue': 3, 'scissors': 2, 'metal-platform': 3 },
     hints: [
-      'Balloons float upward',
-      'Attach balloons to lift objects',
-      'Use scissors to release at the right moment'
+      'Ballonger svävar uppåt',
+      'Fäst ballonger för att lyfta saker',
+      'Använd saxen för att släppa i rätt ögonblick'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use only 2 balloons',
-      three: 'Complete without scissors'
+      one: 'Klara banan',
+      two: 'Använd bara 2 ballonger',
+      three: 'Klara det utan sax'
     }
   },
 
   // Hard Levels (11-20)
   {
     id: 11,
-    name: 'Cannon Fire',
-    description: 'Launch a cannonball to hit the target!',
+    name: 'Kanonskottet',
+    description: 'Skjut iväg en kanonkula och träffa målet!',
     difficulty: 'hard',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 1, description: 'Hit the bucket with a cannonball' }
+      { type: 'catch', targetId: 'bucket', count: 1, description: 'Träffa hinken med en kanonkula' }
     ],
     preplacedParts: [
       { partId: 'cannon', x: 80, y: 300, angle: -30, isLocked: true },
@@ -305,23 +312,23 @@ export const LEVELS: Level[] = [
     availableParts: ['wooden-ramp', 'trampoline', 'metal-platform', 'button'],
     partLimits: { 'wooden-ramp': 3, 'trampoline': 2, 'metal-platform': 3, 'button': 1 },
     hints: [
-      'The cannon fires when activated',
-      'Use a button to trigger the cannon',
-      'Angle your platforms to guide the ball'
+      'Kanonen skjuter när den sätts igång',
+      'Använd en knapp för att avfyra kanonen',
+      'Luta plattformarna så att de leder kulan'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Direct hit without bouncing',
-      three: 'Complete in under 2 seconds'
+      one: 'Klara banan',
+      two: 'Fullträff utan studs',
+      three: 'Klara det på under 2 sekunder'
     }
   },
   {
     id: 12,
-    name: 'Rocket Science',
-    description: 'Launch the rocket to reach new heights!',
+    name: 'Raketforskaren',
+    description: 'Skjut upp raketen till nya höjder!',
     difficulty: 'hard',
     objectives: [
-      { type: 'reach', targetId: 'light-sensor', count: 1, description: 'Fly the rocket to the sensor' }
+      { type: 'reach', targetId: 'light-sensor', count: 1, description: 'Flyg raketen till sensorn' }
     ],
     preplacedParts: [
       { partId: 'rocket', x: 100, y: 400, angle: 0, isLocked: true },
@@ -330,23 +337,23 @@ export const LEVELS: Level[] = [
     availableParts: ['button', 'domino', 'wooden-ramp', 'spring'],
     partLimits: { 'button': 2, 'domino': 5, 'wooden-ramp': 2, 'spring': 1 },
     hints: [
-      'Rockets launch when triggered',
-      'Create a chain reaction to ignite',
-      'The rocket flies straight up initially'
+      'Raketer lyfter när de sätts igång',
+      'Bygg en kedjereaktion som tänder raketen',
+      'Raketen flyger rakt upp först'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use a domino chain to trigger',
-      three: 'Complete without springs'
+      one: 'Klara banan',
+      two: 'Starta den med en rad dominobrickor',
+      three: 'Klara det utan fjädrar'
     }
   },
   {
     id: 13,
-    name: 'Magnetic Attraction',
-    description: 'Use magnets to guide metal objects.',
+    name: 'Magnetkraft',
+    description: 'Använd magneter för att styra saker av metall.',
     difficulty: 'hard',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 1, description: 'Guide the cannonball to the bucket' }
+      { type: 'catch', targetId: 'bucket', count: 1, description: 'Led kanonkulan till hinken' }
     ],
     preplacedParts: [
       { partId: 'cannonball', x: 100, y: 100, angle: 0, isLocked: true },
@@ -355,23 +362,23 @@ export const LEVELS: Level[] = [
     availableParts: ['magnet', 'metal-platform', 'wooden-ramp'],
     partLimits: { 'magnet': 3, 'metal-platform': 4, 'wooden-ramp': 3 },
     hints: [
-      'Magnets attract metal objects',
-      'Chain magnets to create curved paths',
-      'Release at the right moment'
+      'Magneter drar till sig metall',
+      'Sätt flera magneter i rad för att göra en böjd väg',
+      'Släpp i rätt ögonblick'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use only 2 magnets',
-      three: 'Complete in under 6 seconds'
+      one: 'Klara banan',
+      two: 'Använd bara 2 magneter',
+      three: 'Klara det på under 6 sekunder'
     }
   },
   {
     id: 14,
-    name: 'Boxing Match',
-    description: 'Use boxing gloves to punch balls around!',
+    name: 'Boxningsmatchen',
+    description: 'Använd boxhandskar och slå iväg bollar!',
     difficulty: 'hard',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 2, description: 'Punch both balls into the bucket' }
+      { type: 'catch', targetId: 'bucket', count: 2, description: 'Slå in båda bollarna i hinken' }
     ],
     preplacedParts: [
       { partId: 'basketball', x: 150, y: 200, angle: 0, isLocked: true },
@@ -381,23 +388,23 @@ export const LEVELS: Level[] = [
     availableParts: ['boxing-glove', 'button', 'domino', 'metal-platform'],
     partLimits: { 'boxing-glove': 2, 'button': 2, 'domino': 6, 'metal-platform': 3 },
     hints: [
-      'Boxing gloves punch when triggered',
-      'Time your punches right',
-      'Different balls have different weights'
+      'Boxhandskar slår när de sätts igång',
+      'Slå i rätt ögonblick',
+      'Olika bollar väger olika mycket'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use only 1 boxing glove',
-      three: 'Both balls in the bucket simultaneously'
+      one: 'Klara banan',
+      two: 'Använd bara 1 boxhandske',
+      three: 'Båda bollarna i hinken samtidigt'
     }
   },
   {
     id: 15,
-    name: 'Explosive Solution',
-    description: 'Use dynamite to clear the path!',
+    name: 'Med en smäll',
+    description: 'Använd dynamit och röj vägen!',
     difficulty: 'hard',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 1, description: 'Get the ball to the bucket' }
+      { type: 'catch', targetId: 'bucket', count: 1, description: 'Få bollen till hinken' }
     ],
     preplacedParts: [
       { partId: 'bowling-ball', x: 100, y: 80, angle: 0, isLocked: true },
@@ -408,25 +415,25 @@ export const LEVELS: Level[] = [
     availableParts: ['dynamite', 'button', 'wooden-ramp', 'trampoline'],
     partLimits: { 'dynamite': 2, 'button': 1, 'wooden-ramp': 3, 'trampoline': 1 },
     hints: [
-      'Dynamite explodes when triggered',
-      'The explosion pushes nearby objects',
-      'Clear the obstacles blocking the path'
+      'Dynamit exploderar när den sätts igång',
+      'Smällen knuffar undan saker som är nära',
+      'Röj undan det som står i vägen'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use only 1 dynamite',
-      three: 'Complete in one explosion'
+      one: 'Klara banan',
+      two: 'Använd bara 1 dynamitgubbe',
+      three: 'Klara det med en enda smäll'
     }
   },
 
   // Expert Levels (16-20)
   {
     id: 16,
-    name: 'The Gauntlet',
-    description: 'Navigate through multiple obstacles!',
+    name: 'Hinderbanan',
+    description: 'Ta dig förbi många hinder!',
     difficulty: 'expert',
     objectives: [
-      { type: 'catch', targetId: 'bucket', count: 1, description: 'Complete the obstacle course' }
+      { type: 'catch', targetId: 'bucket', count: 1, description: 'Klara hinderbanan' }
     ],
     preplacedParts: [
       { partId: 'tennis-ball', x: 50, y: 50, angle: 0, isLocked: true },
@@ -435,24 +442,24 @@ export const LEVELS: Level[] = [
     availableParts: ['wooden-ramp', 'trampoline', 'conveyor-left', 'conveyor-right', 'spring', 'fan'],
     partLimits: { 'wooden-ramp': 5, 'trampoline': 3, 'conveyor-left': 2, 'conveyor-right': 2, 'spring': 2, 'fan': 2 },
     hints: [
-      'Plan your entire route first',
-      'Use each element\'s strengths',
-      'Sometimes less is more'
+      'Tänk ut hela vägen först',
+      'Använd det som varje del är bäst på',
+      'Ibland är mindre bättre'
     ],
     stars: {
-      one: 'Complete the level',
-      two: 'Use less than 8 parts',
-      three: 'Use exactly 5 parts'
+      one: 'Klara banan',
+      two: 'Använd färre än 8 delar',
+      three: 'Använd exakt 5 delar'
     }
   },
   {
     id: 17,
-    name: 'Chain Reaction',
-    description: 'Create an elaborate chain reaction!',
+    name: 'Kedjereaktion',
+    description: 'Bygg en lång kedjereaktion, där varje sak sätter igång nästa!',
     difficulty: 'expert',
     objectives: [
-      { type: 'pop', count: 5, description: 'Pop all 5 balloons' },
-      { type: 'catch', targetId: 'bucket', count: 1, description: 'And catch a ball' }
+      { type: 'pop', count: 5, description: 'Spräck alla 5 ballonger' },
+      { type: 'catch', targetId: 'bucket', count: 1, description: 'Och fånga en boll' }
     ],
     preplacedParts: [
       { partId: 'bowling-ball', x: 50, y: 50, angle: 0, isLocked: true },
@@ -466,24 +473,24 @@ export const LEVELS: Level[] = [
     availableParts: ['scissors', 'domino', 'wooden-ramp', 'seesaw', 'tennis-ball'],
     partLimits: { 'scissors': 5, 'domino': 10, 'wooden-ramp': 4, 'seesaw': 2, 'tennis-ball': 2 },
     hints: [
-      'Create a chain that pops balloons in sequence',
-      'Use dominoes to trigger scissors',
-      'The final action should catch a ball'
+      'Bygg en kedja som spräcker ballongerna en efter en',
+      'Använd dominobrickor för att sätta igång saxar',
+      'Sista steget ska fånga en boll'
     ],
     stars: {
-      one: 'Complete both objectives',
-      two: 'All balloons pop in sequence',
-      three: 'Complete in one unbroken chain'
+      one: 'Klara båda uppdragen',
+      two: 'Alla ballonger spricker en efter en',
+      three: 'Klara det i en enda obruten kedja'
     }
   },
   {
     id: 18,
-    name: 'Rube Goldberg',
-    description: 'The ultimate machine challenge!',
+    name: 'Supermaskinen',
+    description: 'Den största maskinutmaningen!',
     difficulty: 'expert',
     objectives: [
-      { type: 'activate', targetId: 'light-sensor', count: 1, description: 'Light up the sensor' },
-      { type: 'catch', targetId: 'bucket', count: 2, description: 'And catch 2 balls' }
+      { type: 'activate', targetId: 'light-sensor', count: 1, description: 'Tänd sensorn' },
+      { type: 'catch', targetId: 'bucket', count: 2, description: 'Och fånga 2 bollar' }
     ],
     preplacedParts: [
       { partId: 'basketball', x: 50, y: 50, angle: 0, isLocked: true },
@@ -494,23 +501,23 @@ export const LEVELS: Level[] = [
     availableParts: ['wooden-ramp', 'trampoline', 'spring', 'fan', 'seesaw', 'domino', 'cannon', 'button'],
     partLimits: { 'wooden-ramp': 6, 'trampoline': 3, 'spring': 2, 'fan': 2, 'seesaw': 2, 'domino': 8, 'cannon': 1, 'button': 2 },
     hints: [
-      'Split your contraption into stages',
-      'One ball for the sensor, one for the bucket',
-      'Use the cannon for the final push'
+      'Dela upp din maskin i olika steg',
+      'En boll till sensorn, en till hinken',
+      'Använd kanonen till sista knuffen'
     ],
     stars: {
-      one: 'Complete all objectives',
-      two: 'Use the cannon successfully',
-      three: 'Everything happens in under 10 seconds'
+      one: 'Klara alla uppdrag',
+      two: 'Få kanonen att träffa',
+      three: 'Allt händer på under 10 sekunder'
     }
   },
   {
     id: 19,
-    name: 'Sky High',
-    description: 'Launch multiple objects to great heights!',
+    name: 'Himmelshögt',
+    description: 'Skjut upp flera saker högt upp i luften!',
     difficulty: 'expert',
     objectives: [
-      { type: 'reach', targetId: 'light-sensor', count: 3, description: 'Reach all 3 sensors' }
+      { type: 'reach', targetId: 'light-sensor', count: 3, description: 'Nå alla 3 sensorer' }
     ],
     preplacedParts: [
       { partId: 'baseball', x: 100, y: 400, angle: 0, isLocked: true },
@@ -523,25 +530,25 @@ export const LEVELS: Level[] = [
     availableParts: ['spring', 'rocket', 'fan', 'trampoline', 'seesaw', 'wooden-ramp', 'bowling-ball'],
     partLimits: { 'spring': 3, 'rocket': 2, 'fan': 3, 'trampoline': 3, 'seesaw': 2, 'wooden-ramp': 4, 'bowling-ball': 1 },
     hints: [
-      'Different balls need different launch methods',
-      'Springs and trampolines launch upward',
-      'Fans can push sideways'
+      'Olika bollar behöver skjutas upp på olika sätt',
+      'Fjädrar och studsmattor skjuter uppåt',
+      'Fläktar kan blåsa åt sidan'
     ],
     stars: {
-      one: 'Reach all sensors',
-      two: 'Use rockets for at least one',
-      three: 'All balls launch simultaneously'
+      one: 'Nå alla sensorer',
+      two: 'Använd en raket för minst en',
+      three: 'Alla bollar skjuts upp samtidigt'
     }
   },
   {
     id: 20,
-    name: 'The Grand Finale',
-    description: 'Use everything you\'ve learned!',
+    name: 'Stora finalen',
+    description: 'Använd allt du har lärt dig!',
     difficulty: 'expert',
     objectives: [
-      { type: 'pop', count: 3, description: 'Pop 3 balloons' },
-      { type: 'activate', targetId: 'button', count: 2, description: 'Press 2 buttons' },
-      { type: 'catch', targetId: 'bucket', count: 2, description: 'Catch 2 balls' }
+      { type: 'pop', count: 3, description: 'Spräck 3 ballonger' },
+      { type: 'activate', targetId: 'button', count: 2, description: 'Tryck på 2 knappar' },
+      { type: 'catch', targetId: 'bucket', count: 2, description: 'Fånga 2 bollar' }
     ],
     preplacedParts: [
       { partId: 'bowling-ball', x: 50, y: 50, angle: 0, isLocked: true },
@@ -562,14 +569,14 @@ export const LEVELS: Level[] = [
       'seesaw': 2, 'conveyor-right': 2, 'boxing-glove': 1 
     },
     hints: [
-      'This is the ultimate challenge!',
-      'Plan your contraption on paper first',
-      'Every part has a purpose'
+      'Det här är den största utmaningen!',
+      'Rita din maskin på papper först',
+      'Varje del har en uppgift'
     ],
     stars: {
-      one: 'Complete all objectives',
-      two: 'Complete in under 15 seconds',
-      three: 'Use every type of part available'
+      one: 'Klara alla uppdrag',
+      two: 'Klara det på under 15 sekunder',
+      three: 'Använd alla sorters delar som finns'
     }
   }
 ];

@@ -10,34 +10,34 @@ interface TutorialStep {
 
 const tutorialSteps: TutorialStep[] = [
   {
-    title: 'Welcome to Contraption Lab! 🎉',
+    title: 'Välkommen till Uppfinnarlabbet! 🎉',
     icon: '🔧',
-    description: 'Build amazing Rube Goldberg machines by combining physics objects to solve puzzles or create your own contraptions!'
+    description: 'Här bygger du galna maskiner där en sak sätter igång nästa: en boll rullar, en bricka välter, en ballong spricker. Det kallas en kedjereaktion! Lös banor eller hitta på dina egna maskiner.'
   },
   {
-    title: 'Drag & Drop Parts 🧰',
+    title: 'Dra ut delar 🧰',
     icon: '🎯',
-    description: 'Select parts from the toolbox on the left and drag them onto the canvas. Position them carefully to create your machine.'
+    description: 'Välj delar i verktygslådan och dra ut dem på spelplanen. Placera dem noga så att maskinen fungerar.'
   },
   {
-    title: 'Rotate & Position 🔄',
+    title: 'Vrid och flytta 🔄',
     icon: '📐',
-    description: 'Click on a part to select it, then drag to reposition. You can also rotate parts to get the perfect angle.'
+    description: 'Klicka på en del för att välja den och dra för att flytta den. Du kan också vrida delar så att de lutar precis rätt.'
   },
   {
-    title: 'Run Your Machine ▶️',
+    title: 'Starta maskinen ▶️',
     icon: '⚡',
-    description: 'Press the Play button to start the simulation. Watch physics in action as balls roll, gears turn, and dominoes fall!'
+    description: 'Tryck på Starta så sätter maskinen igång. Se bollar rulla, kugghjul snurra och dominobrickor välta!'
   },
   {
-    title: 'Complete Objectives ⭐',
+    title: 'Klara uppdragen ⭐',
     icon: '🏆',
-    description: 'Each puzzle has specific goals. Get balls into buckets, pop balloons, or trigger switches to earn up to 3 stars!'
+    description: 'Varje bana har sina egna mål. Få bollar i hinkar, spräck ballonger eller tryck på knappar och få upp till 3 stjärnor!'
   },
   {
-    title: 'Save & Share 💾',
+    title: 'Spara och dela 💾',
     icon: '🌐',
-    description: 'Save your creations and share them with friends. Import shared contraptions using the link feature!'
+    description: 'Spara det du bygger och dela med dina kompisar. Öppna en länk som någon har delat så får du deras maskin!'
   }
 ];
 
@@ -102,13 +102,13 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ onComplete }) 
               variant="ghost"
               className="flex-1"
             >
-              Skip Tutorial
+              Hoppa över
             </Button>
             <Button
               onClick={handleNext}
               className="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
             >
-              {currentStep < tutorialSteps.length - 1 ? 'Next →' : 'Let\'s Build! 🚀'}
+              {currentStep < tutorialSteps.length - 1 ? 'Nästa →' : 'Nu bygger vi! 🚀'}
             </Button>
           </div>
         </div>

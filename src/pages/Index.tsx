@@ -79,7 +79,7 @@ const Index = () => {
     if (shared) {
       const success = gameState.loadFromShare(shared);
       if (success) {
-        toast.success('Loaded shared contraption!');
+        toast.success('Den delade maskinen är öppnad!');
         window.history.replaceState({}, '', window.location.pathname);
       }
     }

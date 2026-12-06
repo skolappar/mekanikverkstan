@@ -1,13 +1,12 @@
-# Rube Goldberg Machine Builder
+# Uppfinnarlabbet
 
-> A free, open-source physics puzzle game where players build creative chain reaction machines with gears, ramps, dominoes and more.
+> Ett gratis fysikspel på svenska där elever bygger kedjereaktioner – maskiner där en sak sätter igång nästa – med bollar, ramper, kugghjul, dominobrickor och mer.
 
-Rube Goldberg Machine Builder is a browser-based STEM game inspired by "The Incredible Machine". Players place parts like balls, ramps, dominoes, fans, springs and dynamite on a canvas, then run a real physics simulation to complete level goals such as popping balloons, pressing buttons and catching balls in buckets. It is designed for kids, students, teachers and puzzle fans, and works on desktop and touch devices (iPad/tablet) with drag-and-drop, pinch-to-zoom and two-finger rotation.
+Uppfinnarlabbet är ett pusselspel i webbläsaren för åk 3–6, inspirerat av "The Incredible Machine" och Rube Goldberg-maskiner. Eleven placerar delar som bollar, ramper, dominobrickor, fläktar, fjädrar och dynamit på en spelplan och startar sedan en riktig fysiksimulering för att klara banans uppdrag: spräcka ballonger, trycka på knappar och få bollar i hinkar. Spelet fungerar på dator och surfplatta (dra och släpp, nyp för att zooma, vrid med två fingrar).
 
-The game features 20 levels across 5 worlds, a 3-star rating system, sound effects, background music, and is released under the MIT license.
+Spelet har 20 banor i fyra svårighetsnivåer, upp till 3 stjärnor per bana, ett fritt byggläge, ljudeffekter och bakgrundsmusik. Det är släppt under MIT-licensen.
 
-## Links
+## Länkar
 
-- Play the game: https://contraption.lovable.app/
-- Listed on Skolappar: https://www.skolappar.com
-- Creator: @magnusfroste
+- Spela: https://uppfinnarlabbet.skolappar.org/
+- Finns på Skolappar: https://www.skolappar.org

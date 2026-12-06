@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Level } from '@/lib/levels';
+import { Level, DIFFICULTY_LABELS } from '@/lib/levels';
 import { GameMode, Contraption } from '@/hooks/useGameState';
 import {
   Dialog,
@@ -44,19 +44,19 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
 
   const handleSave = () => {
     if (!contraptionName.trim()) {
-      toast.error('Please enter a name for your contraption');
+      toast.error('Skriv ett namn på din maskin');
       return;
     }
     onSaveContraption(contraptionName.trim());
     setContraptionName('');
     setSaveDialogOpen(false);
-    toast.success('Contraption saved!');
+    toast.success('Maskinen är sparad!');
   };
 
   const handleShare = () => {
     const shareUrl = onShare();
     navigator.clipboard.writeText(shareUrl);
-    toast.success('Share link copied to clipboard!');
+    toast.success('Länken är kopierad! Klistra in den där du vill dela.');
   };
 
   const getDifficultyColor = (difficulty: string) => {
@@ -90,10 +90,10 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
                   "px-2 py-0.5 rounded-full text-xs font-bold text-white uppercase",
                   getDifficultyColor(currentLevel.difficulty)
                 )}>
-                  {currentLevel.difficulty}
+                  {DIFFICULTY_LABELS[currentLevel.difficulty]}
                 </span>
                 <h1 className="font-bold text-lg">
-                  Level {currentLevel.id}: {currentLevel.name}
+                  Bana {currentLevel.id}: {currentLevel.name}
                 </h1>
               </div>
               <p className="text-sm text-muted-foreground">{currentLevel.description}</p>
@@ -104,9 +104,9 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
         {mode === 'sandbox' && (
           <div>
             <h1 className="font-bold text-lg flex items-center gap-2">
-              <span>🏗️</span> Sandbox Mode
+              <span>🏗️</span> Fritt bygge
             </h1>
-            <p className="text-sm text-muted-foreground">Build anything you can imagine!</p>
+            <p className="text-sm text-muted-foreground">Bygg vad du vill!</p>
           </div>
         )}
       </div>
@@ -121,7 +121,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
             className="gap-1"
           >
             <HelpCircle className="w-4 h-4" />
-            Hints
+            Tips
           </Button>
         )}
 
@@ -130,22 +130,22 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
           <DialogTrigger asChild>
             <Button variant="outline" size="sm" className="gap-1">
               <Save className="w-4 h-4" />
-              Save
+              Spara
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Save Contraption</DialogTitle>
+              <DialogTitle>Spara maskin</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <Input
-                placeholder="Enter a name for your contraption..."
+                placeholder="Skriv ett namn på din maskin..."
                 value={contraptionName}
                 onChange={(e) => setContraptionName(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSave()}
               />
               <Button onClick={handleSave} className="w-full">
-                Save Contraption
+                Spara maskin
               </Button>
             </div>
           </DialogContent>
@@ -156,18 +156,18 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
           <DialogTrigger asChild>
             <Button variant="outline" size="sm" className="gap-1">
               <FolderOpen className="w-4 h-4" />
-              Load
+              Öppna
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Load Contraption</DialogTitle>
+              <DialogTitle>Öppna maskin</DialogTitle>
             </DialogHeader>
             <ScrollArea className="max-h-80">
               {savedContraptions.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
                   <p className="text-4xl mb-2">📂</p>
-                  <p>No saved contraptions yet</p>
+                  <p>Du har inga sparade maskiner än</p>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -179,7 +179,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
                       <div>
                         <p className="font-medium">{contraption.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {contraption.parts.length} parts • {new Date(contraption.createdAt).toLocaleDateString()}
+                          {contraption.parts.length} delar • {new Date(contraption.createdAt).toLocaleDateString('sv-SE')}
                         </p>
                       </div>
                       <div className="flex gap-1">
@@ -190,7 +190,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
                             setLoadDialogOpen(false);
                           }}
                         >
-                          Load
+                          Öppna
                         </Button>
                         <Button
                           size="sm"
@@ -215,7 +215,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
           className="gap-1"
         >
           <Share2 className="w-4 h-4" />
-          Share
+          Dela
         </Button>
       </div>
     </header>
