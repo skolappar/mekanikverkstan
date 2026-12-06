@@ -55,6 +55,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   onPlaceArmed
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Callbacks and parts read through refs, so a re-render of the page never rebuilds the physics world mid-run.
+  const onBucketCatchRef = useRef(onBucketCatch);
+  onBucketCatchRef.current = onBucketCatch;
+  const onCollisionRef = useRef(onCollision);
+  onCollisionRef.current = onCollision;
+  const placedPartsRef = useRef(placedParts);
+  placedPartsRef.current = placedParts;
   const engineRef = useRef<Matter.Engine | null>(null);
   const renderRef = useRef<Matter.Render | null>(null);
   const runnerRef = useRef<Matter.Runner | null>(null);
@@ -183,10 +190,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         const isBucketA = pair.bodyA.label?.startsWith('bucket-');
         const isBucketB = pair.bodyB.label?.startsWith('bucket-');
 
-        if ((isBucketA || isBucketB) && onBucketCatch) {
+        if ((isBucketA || isBucketB) && onBucketCatchRef.current) {
           const otherBody = isBucketA ? pair.bodyB : pair.bodyA;
           if (otherBody.label && !otherBody.label.startsWith('wall') && !otherBody.label.startsWith('bucket-')) {
-            onBucketCatch(otherBody.label);
+            onBucketCatchRef.current(otherBody.label);
           }
         }
 
@@ -196,14 +203,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           Math.pow(pair.bodyA.velocity.y - pair.bodyB.velocity.y, 2)
         );
         
-        if (onCollision) {
-          onCollision(relativeVelocity);
-        }
+        onCollisionRef.current?.(relativeVelocity);
         
         // Check for explosive parts (dynamite or rocket)
         const checkExplosive = (body: Matter.Body): { isExplosive: boolean; type: 'dynamite' | 'rocket' | null } => {
           const partId = body.label?.replace('bucket-', '');
-          const part = placedParts.find(p => p.id === partId);
+          const part = placedPartsRef.current.find(p => p.id === partId);
           if (part?.partDef.id === 'dynamite') return { isExplosive: true, type: 'dynamite' };
           if (part?.partDef.id === 'rocket') return { isExplosive: true, type: 'rocket' };
           return { isExplosive: false, type: null };
@@ -251,7 +256,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       render.canvas.remove();
       bodiesMapRef.current.clear();
     };
-  }, [width, height, onBucketCatch]);
+  }, [width, height]);
 
   // Create body for a part
   const createBody = useCallback((part: PlacedPart) => {
@@ -338,7 +343,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         initialPositionsRef.current.set(part.id, { x: part.x, y: part.y, angle: part.angle });
       });
       Matter.Runner.run(runner, engine);
-    } else if (status === 'paused') {
+    } else if (status === 'paused' || status === 'won') {
+      // A won machine stays where it ended, so the child sees what worked.
       Matter.Runner.stop(runner);
     } else if (status === 'editing') {
       Matter.Runner.stop(runner);
@@ -365,7 +371,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
   // Live position and velocity synchronization during simulation
   useEffect(() => {
-    if (status !== 'running' && status !== 'paused') {
+    if (status !== 'running' && status !== 'paused' && status !== 'won') {
       setLivePositions(new Map());
       return;
     }
@@ -944,7 +950,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       {/* Stunning part visuals overlay - use live positions during simulation */}
       {placedParts.map(part => {
         const livePos = livePositions.get(part.id);
-        const isSimulating = status === 'running' || status === 'paused';
+        const isSimulating = status === 'running' || status === 'paused' || status === 'won';
         
         // Use live physics positions during simulation, otherwise use placedParts
         const displayPart = isSimulating && livePos

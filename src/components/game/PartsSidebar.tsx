@@ -16,6 +16,8 @@ interface PartsSidebarProps {
   mode: 'puzzle' | 'sandbox';
   onBack: () => void;
   onTouchDragStart?: (part: PartDefinition, x: number, y: number) => void;
+  /** Shown instead of the parts (the result of a won level). */
+  panel?: React.ReactNode;
 }
 
 export const PartsSidebar: React.FC<PartsSidebarProps> = ({
@@ -29,6 +31,7 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
   mode,
   onBack,
   onTouchDragStart,
+  panel,
 }) => {
   const touchStartRef = useRef<{ x: number; y: number; partId: string } | null>(null);
 
@@ -68,7 +71,14 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
 
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col border-r border-line bg-white">
-      <div className="flex items-center gap-3 border-b border-line p-3">
+      {/* The top-left 80 x 80 px stays empty: skolappar.org puts its home button there. */}
+      <div
+        className="flex h-[72px] shrink-0 items-center gap-3 border-b border-line pr-3"
+        style={{ paddingLeft: 'calc(88px + env(safe-area-inset-left))' }}
+      >
+        <span className="min-w-0 flex-1 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          {mode === 'puzzle' && levelNumber ? `Bana ${levelNumber}` : 'Fritt bygge'}
+        </span>
         <button
           type="button"
           onClick={onBack}
@@ -77,19 +87,13 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
         >
           <Home className="h-6 w-6" />
         </button>
-        <div className="min-w-0 flex-1 text-[15px] font-semibold leading-tight text-ink">
-          {mode === 'puzzle' && levelNumber ? (
-            <>
-              <span className="block text-xs font-semibold uppercase tracking-wider text-ink-muted">Bana {levelNumber}</span>
-              <span className="block truncate">{levelName}</span>
-            </>
-          ) : (
-            'Fritt bygge'
-          )}
-        </div>
       </div>
+      {mode === 'puzzle' && levelName && (
+        <h1 className="mx-4 mt-3 text-[18px] font-semibold leading-tight text-ink">{levelName}</h1>
+      )}
 
-      <div className="px-3 pb-2 pt-3 text-xs font-semibold uppercase tracking-wider text-ink-muted">Dina delar</div>
+      {panel ? panel : (<>
+      <div className="mt-3 px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">Dina delar</div>
 
       <div className="flex-1 overflow-y-auto overscroll-contain">
         <div className="grid grid-cols-2 gap-3 p-3 pt-0">
@@ -143,6 +147,7 @@ export const PartsSidebar: React.FC<PartsSidebarProps> = ({
           )}
         </div>
       </div>
+      </>)}
     </aside>
   );
 };

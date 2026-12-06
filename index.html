@@ -9,6 +9,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Mekanikverkstan" />
+    <meta name="skolappar:version" content="1" />
+    <meta name="skolappar:updated" content="2026-12-06" />
+    <script src="https://www.skolappar.org/kotten.js" defer></script>
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
@@ -67,14 +70,14 @@
     background: #faf7f2; color: #14181f;
     font-family: "Fredoka", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
-    display: grid; place-items: center;
+    display: flex; flex-direction: column; align-items: center;
     padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
     overflow: auto;
     opacity: 1; transition: opacity .18s ease-out;
   }
   #startskarm.dold { opacity: 0; pointer-events: none; }
   #startskarm .start {
-    width: 100%; max-width: 620px; display: flex; flex-direction: column;
+    width: 100%; max-width: 620px; display: flex; flex-direction: column; margin: auto 0;
     align-items: center; text-align: center;
   }
   #startskarm .tile {
@@ -123,41 +126,42 @@
     color: inherit; text-decoration: underline; text-decoration-color: rgba(74,82,96,.35); text-underline-offset: 3px;
     display: inline-flex; align-items: center; min-height: 52px; padding: 0 2px; touch-action: manipulation;
   }
-  #startskarm .lgr22 {
-    margin: clamp(4px, 1vmin, 10px) 0 0; max-width: 46ch;
-    font-size: clamp(12px, 1.45vmin, 13.5px); color: #4a5260;
-    text-align: left;
+  #startskarm .info {
+    margin: clamp(12px, 2vmin, 18px) 0 0;
+    font-size: clamp(14px, 1.8vmin, 16px); color: #4a5260;
   }
-  #startskarm .lgr22 summary {
-    list-style: none; cursor: pointer; text-align: center;
-    display: flex; align-items: center; justify-content: center; gap: 7px;
-    opacity: .72; min-height: 52px; padding: 0 8px; border-radius: 12px;
-    touch-action: manipulation;
+  #startskarm .vuxen {
+    margin: clamp(2px, .6vmin, 6px) 0 0; width: 100%; max-width: 52ch;
+    font-size: clamp(13px, 1.6vmin, 15px); color: #4a5260; text-align: left;
   }
-  #startskarm .lgr22 summary::-webkit-details-marker { display: none; }
-  #startskarm .lgr22 summary:focus-visible { opacity: 1; outline: 2px solid #16a34a66; outline-offset: 2px; }
-  #startskarm .lgr22-info {
-    width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center;
-    background: #dfedde; color: #15773c; font-size: 10px; font-weight: 700;
-    line-height: 1; flex: 0 0 auto;
+  #startskarm .vuxen summary {
+    list-style: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 0 8px; border-radius: 12px;
+    font-weight: 600; color: #2c3340; touch-action: manipulation;
   }
-  #startskarm .lgr22-pil { transition: transform .18s ease-out; font-size: .9em; }
-  #startskarm .lgr22[open] summary { opacity: 1; }
-  #startskarm .lgr22[open] .lgr22-pil { transform: rotate(90deg); }
-  #startskarm .lgr22-kropp {
-    margin-top: 4px; padding: 10px 12px; border-radius: 12px;
-    background: #dfedde; line-height: 1.45;
+  #startskarm .vuxen summary::-webkit-details-marker { display: none; }
+  #startskarm .vuxen summary:focus-visible { outline: 2px solid #16a34a66; outline-offset: 2px; }
+  #startskarm .vuxen-pil { transition: transform .18s ease-out; font-size: 1.1em; }
+  #startskarm .vuxen[open] .vuxen-pil { transform: rotate(90deg); }
+  #startskarm .vuxen-kropp {
+    margin-top: 4px; padding: 14px 16px; border-radius: 16px;
+    background: #fff; box-shadow: inset 0 0 0 1px #e7e2d9; line-height: 1.5;
   }
-  #startskarm .lgr22-kropp p { margin: 0; }
-  #startskarm .lgr22-amne { font-weight: 600; color: #15773c; }
-  #startskarm .lgr22-kropp blockquote {
-    margin: 7px 0 0; padding-left: 10px; border-left: 2px solid #16a34a44;
+  #startskarm .vuxen-kropp h2 {
+    margin: 14px 0 4px; font-size: 1em; font-weight: 700; color: #14181f;
   }
-  #startskarm .lgr22-kalla { display: block; margin-top: 3px; font-size: .92em; opacity: .75; }
-  #startskarm .lgr22-koppling { margin-top: 8px !important; }
+  #startskarm .vuxen-kropp h2:first-child { margin-top: 0; }
+  #startskarm .vuxen-kropp p, #startskarm .vuxen-kropp ul { margin: 0; }
+  #startskarm .vuxen-kropp ul { padding-left: 1.1em; }
+  #startskarm .vuxen-kropp blockquote { margin: 6px 0 0; padding-left: 10px; border-left: 2px solid #16a34a55; }
+  #startskarm .vuxen-kropp .kod { font-weight: 700; color: #15773c; font-variant-numeric: tabular-nums; }
+  #startskarm .vuxen-kropp a { color: #15773c; }
+  #startskarm .vuxen-kropp .sista { margin-top: 12px; color: #5b6472; }
+  #startskarm .version { margin: 4px 0 0; font-size: 12px; color: #5b6472; font-variant-numeric: tabular-nums; }
   @media (max-height: 470px) {
     #startskarm h1 { font-size: clamp(30px, 6vmin, 44px); }
-    #startskarm .tag, #startskarm .note, #startskarm .lgr22 { display: none; }
+    #startskarm .tag, #startskarm .info { display: none; }
     #startskarm .play { margin-top: 20px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -174,16 +178,37 @@
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>
       Spela
     </button>
+    <p class="info">Åk 3–6, teknik. En bana tar ungefär fem minuter.</p>
     <p class="note">Gratis · ingen inloggning · <a href="https://www.skolappar.com">skolappar.com</a></p>
-    <details class="lgr22">
-      <summary><span class="lgr22-info" aria-hidden="true">i</span>Koppling till läroplanen (Lgr22)<span class="lgr22-pil" aria-hidden="true">›</span></summary>
-      <div class="lgr22-kropp">
-        <p class="lgr22-amne">Teknik · åk 4–6</p>
-        <blockquote>”Föremål som innehåller rörliga delar och hur de rörliga delarna är sammanfogade med hjälp av olika mekanismer för att överföra och förstärka krafter.”<span class="lgr22-kalla"> Lgr22, Teknik, centralt innehåll i årskurs 4–6.</span></blockquote>
-        <blockquote>”Teknikutvecklingsarbetets olika faser: identifiering av behov, undersökning, förslag till lösningar, konstruktion och utprövning.”<span class="lgr22-kalla"> Lgr22, Teknik, centralt innehåll i årskurs 4–6.</span></blockquote>
-        <p class="lgr22-koppling"><strong>Så tränas det:</strong> Eleven bygger maskiner av ramper, gungbrädor, kugghjul, fjädrar och dominobrickor, startar dem och ser hur en rörelse förs vidare från del till del – och ändrar och prövar igen tills maskinen klarar uppdraget.</p>
+    <details class="vuxen">
+      <summary>För dig som är vuxen<span class="vuxen-pil" aria-hidden="true">›</span></summary>
+      <div class="vuxen-kropp">
+        <h2>Lgr22, Teknik åk 4–6</h2>
+        <blockquote><span class="kod">TK.4-6.2.2</span> ”Föremål som innehåller rörliga delar och hur de rörliga delarna är sammanfogade med hjälp av olika mekanismer för att överföra och förstärka krafter.”</blockquote>
+        <blockquote><span class="kod">TK.4-6.3.1</span> ”Teknikutvecklingsarbetets olika faser: identifiering av behov, undersökning, förslag till lösningar, konstruktion och utprövning.”</blockquote>
+        <blockquote><span class="kod">TK.4-6.3.2</span> ”Egna konstruktioner där man använder mekanismer, elektriska kopplingar samt hållfasta och stabila strukturer.”</blockquote>
+
+        <h2>Vad appen tränar</h2>
+        <p>Eleven bygger maskiner där en rörelse förs vidare från del till del, en kedjereaktion. De lätta banorna (1–5) börjar med ramper, studsmattor, ballonger, dominobrickor och fjädrar. Medel (6–10) lägger till rullband, gungbräda, fläktar, kugghjul och ballonger som lyfter. Svår och Expert (11–20) kräver längre kedjor med kanoner, raketer, magneter och flera mekanismer som måste samverka.</p>
+
+        <h2>Hur den fungerar</h2>
+        <p>Eleven sätter ut delar (tryck på en del och sedan på planen, eller dra), vrider dem med knappar och startar maskinen. Rörelserna räknas med riktig fysik. Når maskinen inte målet får eleven ett tips, flyttar eller vrider en del och provar igen; inget straffas. När målet nås stannar maskinen kvar på skärmen med ”Rätt!” och en kort förklaring. Spelet fungerar helt utan ljud; ljudet är av tills någon slår på det. Framsteg sparas bara i den här webbläsaren.</p>
+
+        <h2>Källor</h2>
+        <p>Inga faktapåståenden utöver fysiken. Rörelserna räknas av den öppna fysikmotorn matter-js.</p>
+
+        <h2>Credits</h2>
+        <ul>
+          <li>Typsnitt: Fredoka, SIL Open Font License 1.1.</li>
+          <li>Fysikmotor: matter-js (liabru), MIT-licens.</li>
+          <li>Ljudeffekter och musik skapas i webbläsaren med Web Audio; inga inspelade ljud.</li>
+        </ul>
+
+        <p class="sista">Inga konton, ingen reklam, inga uppgifter om barn.</p>
+        <p class="sista">Version 1 · uppdaterad 2026-12-06</p>
       </div>
     </details>
+    <p class="version">Version 1 · uppdaterad 2026-12-06</p>
   </div>
 </div>
 <script>

@@ -18,14 +18,14 @@ export const LevelSelector: React.FC<LevelSelectorProps> = ({ progress, onSelect
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(20_24_31/0.4)] p-3"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(20_24_31/0.4)] px-3 pb-3 pt-[88px]"
       role="dialog"
       aria-modal="true"
       aria-label="Välj bana"
       onClick={onClose}
     >
       <div
-        className="skol-card flex max-h-[calc(100dvh-24px)] w-full max-w-4xl flex-col overflow-hidden bg-paper"
+        className="skol-card flex max-h-[calc(100dvh-100px)] w-full max-w-4xl flex-col overflow-hidden bg-paper"
         onClick={e => e.stopPropagation()}
       >
         <header className="flex items-center gap-3 border-b border-line bg-white px-5 py-3">

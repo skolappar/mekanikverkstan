@@ -53,7 +53,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ onComplete }) 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(20_24_31/0.4)] p-3"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(20_24_31/0.4)] px-3 pb-3 pt-[88px]"
       role="dialog"
       aria-modal="true"
       aria-label={step.title}

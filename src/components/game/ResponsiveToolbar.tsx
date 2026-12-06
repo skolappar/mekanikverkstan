@@ -197,16 +197,21 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
             <Lightbulb /> Visa tips
           </Button>
         )}
+
+        <Button variant="outline" onClick={() => { setMoreOpen(false); onBack(); }} className="justify-start">
+          <Home /> Till menyn
+        </Button>
       </DialogContent>
     </Dialog>
   );
 
   if (isCompact) {
     return (
-      <header className="flex shrink-0 items-center gap-3 border-b border-line bg-white px-3" style={{ height: TOOLBAR_HEIGHT }}>
-        <Button onClick={onBack} variant="ghost" size="icon" aria-label="Till menyn">
-          <Home />
-        </Button>
+      // The top-left 80 x 80 px stays empty: skolappar.org puts its home button there.
+      <header
+        className="flex shrink-0 items-center gap-3 border-b border-line bg-white pr-3"
+        style={{ height: TOOLBAR_HEIGHT, paddingLeft: 'calc(88px + env(safe-area-inset-left))' }}
+      >
 
         <div className="min-w-0 flex-1 text-[15px] font-semibold leading-tight text-ink">
           {mode === 'puzzle' && levelNumber ? (
@@ -223,6 +228,9 @@ export const ResponsiveToolbar: React.FC<ResponsiveToolbarProps> = ({
         {resetButton}
         {soundButton}
         {moreButton}
+        <Button onClick={onBack} variant="outline" size="icon" aria-label="Till menyn" className="hidden sm:inline-flex">
+          <Home />
+        </Button>
         {moreDialog}
       </header>
     );

@@ -12,20 +12,22 @@ import { MobilePartsTray, MOBILE_TRAY_HEIGHT } from '@/components/game/MobilePar
 import { ResponsiveToolbar, TOOLBAR_HEIGHT } from '@/components/game/ResponsiveToolbar';
 import { TutorialOverlay } from '@/components/game/TutorialOverlay';
 import { HintsDialog } from '@/components/game/HintsDialog';
-import { WinDialog } from '@/components/game/WinDialog';
+import { WinPanel } from '@/components/game/WinPanel';
+import { skolapparEvent } from '@/lib/skolappar';
 import { PartDefinition, getPartById } from '@/lib/parts';
 import { PartThumbnail } from '@/components/game/PartThumbnail';
 import { getLevelById } from '@/lib/levels';
 import { toast } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { RotateCcw, RotateCw, Trash2, X, Hand } from 'lucide-react';
+import { RotateCcw, RotateCw, Trash2, X, Hand, Lightbulb } from 'lucide-react';
 
 // The field has one logical size (the levels are laid out in it) and is scaled to fit the screen.
 const FIELD_W = 800;
 const FIELD_H = 600;
 const ACTION_ROW = 68; // room under the field for the rotate/remove row and the "tap the field" help
 const ROTATE_STEP = 15;
+const FAIL_AFTER_MS = 7000; // a machine that has run this long without reaching the goal gets a friendly tip
 
 const Index = () => {
   const gameState = useGameState();
@@ -42,6 +44,50 @@ const Index = () => {
   const [caughtParts, setCaughtParts] = useState<Set<string>>(new Set());
 
   const [armedPart, setArmedPart] = useState<PartDefinition | null>(null);
+  const [showFailTip, setShowFailTip] = useState(false);
+  const wonRef = useRef(false);
+  const caughtRef = useRef<Set<string>>(new Set());
+  const runMsRef = useRef(0);
+
+  // Open a level (from the menu, "Nästa bana" or "Spela igen")
+  const openLevel = useCallback((levelId: number) => {
+    setShowWin(false);
+    caughtRef.current = new Set(); setCaughtParts(new Set());
+    setShowFailTip(false);
+    wonRef.current = false;
+    gameState.startPuzzleMode(levelId);
+    skolapparEvent('level', levelId);
+  }, [gameState]);
+
+  const startMachine = () => {
+    caughtRef.current = new Set(); setCaughtParts(new Set());
+    setShowFailTip(false);
+    wonRef.current = false;
+    runMsRef.current = 0;
+    gameState.startSimulation();
+    skolapparEvent('round_start');
+  };
+
+  const toggleSound = () => {
+    if (gameState.soundEnabled) skolapparEvent('sound_off');
+    gameState.setSoundEnabled(!gameState.soundEnabled);
+  };
+
+  const openHints = () => {
+    setShowHints(true);
+    skolapparEvent('hint');
+  };
+
+  // A machine that runs for a while without reaching the goal: say so kindly, as help.
+  useEffect(() => {
+    if (gameState.status !== 'running' || gameState.mode !== 'puzzle') return;
+    const tick = 250;
+    const id = window.setInterval(() => {
+      runMsRef.current += tick;
+      if (runMsRef.current >= FAIL_AFTER_MS && !wonRef.current) setShowFailTip(true);
+    }, tick);
+    return () => window.clearInterval(id);
+  }, [gameState.status, gameState.mode]);
 
   // How large the field can be drawn on this screen
   const getFieldScale = () => {
@@ -160,28 +206,25 @@ const Index = () => {
   }, [dragState.isDragging, dragState.part, endDrag, handleDropPart]);
 
   const handleBucketCatch = useCallback((partId: string) => {
-    setCaughtParts(prev => {
-      const newCaughtParts = new Set(prev).add(partId);
-      
-      if (gameState.currentLevel) {
-        const catchObjectives = gameState.currentLevel.objectives.filter(o => o.type === 'catch');
-        if (catchObjectives.length > 0) {
-          const requiredCatches = catchObjectives[0].count || 1;
-          if (newCaughtParts.size >= requiredCatches) {
-            setTimeout(() => {
-              playSound('victory');
-              vibrateOnSuccess();
-              setEarnedStars(1);
-              setShowWin(true);
-              gameState.completeLevel(1);
-            }, 500);
-          }
-        }
-      }
-      
-      return newCaughtParts;
-    });
     playSound('pop');
+    if (wonRef.current || !gameState.currentLevel) return;
+    caughtRef.current.add(partId);
+    setCaughtParts(new Set(caughtRef.current));
+    const catchObjectives = gameState.currentLevel.objectives.filter(o => o.type === 'catch');
+    if (catchObjectives.length === 0) return;
+    const requiredCatches = catchObjectives[0].count || 1;
+    if (caughtRef.current.size < requiredCatches) return;
+
+    // Goal met: stop at once, so the machine stays exactly where it reached the goal.
+    wonRef.current = true;
+    const stars = 1;
+    playSound('victory');
+    vibrateOnSuccess();
+    setEarnedStars(stars);
+    setShowFailTip(false);
+    setShowWin(true);
+    gameState.completeLevel(stars);
+    skolapparEvent('round_done', Math.round((stars / 3) * 100));
   }, [gameState, playSound, vibrateOnSuccess]);
 
   const handleCollision = useCallback((velocity: number) => {
@@ -197,24 +240,24 @@ const Index = () => {
   }, [playSound]);
 
   const handleNextLevel = () => {
-    setShowWin(false);
-    setCaughtParts(new Set());
-    if (gameState.currentLevel) {
-      const nextLevel = getLevelById(gameState.currentLevel.id + 1);
-      if (nextLevel) {
-        gameState.startPuzzleMode(nextLevel.id);
-      } else {
-        gameState.goToMenu();
-      }
+    if (!gameState.currentLevel) return;
+    const nextLevel = getLevelById(gameState.currentLevel.id + 1);
+    if (nextLevel) {
+      openLevel(nextLevel.id);
+    } else {
+      setShowWin(false);
+      gameState.goToMenu();
     }
   };
 
   const handleReplay = () => {
+    if (gameState.currentLevel) openLevel(gameState.currentLevel.id);
+  };
+
+  const handleBack = () => {
     setShowWin(false);
-    setCaughtParts(new Set());
-    if (gameState.currentLevel) {
-      gameState.startPuzzleMode(gameState.currentLevel.id);
-    }
+    setShowFailTip(false);
+    gameState.goToMenu();
   };
 
   const status = gameState.status === 'editing' ? 'idle' : gameState.status === 'running' ? 'playing' : gameState.status;
@@ -228,7 +271,7 @@ const Index = () => {
       <>
         <MainMenu
           progress={gameState.progress}
-          onStartPuzzle={gameState.startPuzzleMode}
+          onStartPuzzle={openLevel}
           onStartSandbox={gameState.startSandboxMode}
         />
         {gameState.showTutorial && (
@@ -249,6 +292,19 @@ const Index = () => {
     gameState.updatePart(selectedPart.id, { angle: selectedPart.angle + delta });
   };
 
+  const winPanel = (variant: 'side' | 'bar') =>
+    showWin && gameState.currentLevel ? (
+      <WinPanel
+        variant={variant}
+        level={gameState.currentLevel}
+        stars={earnedStars}
+        hasNext={!!getLevelById(gameState.currentLevel.id + 1)}
+        onNextLevel={handleNextLevel}
+        onReplay={handleReplay}
+        onBack={handleBack}
+      />
+    ) : null;
+
   // Game view with responsive layout
   return (
     <TooltipProvider>
@@ -264,8 +320,9 @@ const Index = () => {
             levelName={gameState.currentLevel?.name}
             levelNumber={gameState.currentLevel?.id}
             mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
-            onBack={gameState.goToMenu}
+            onBack={handleBack}
             onTouchDragStart={handleTouchDragStart}
+            panel={winPanel('side')}
           />
         )}
 
@@ -274,7 +331,7 @@ const Index = () => {
             levelName={gameState.currentLevel?.name}
             levelNumber={gameState.currentLevel?.id}
             mode={gameState.mode === 'puzzle' ? 'puzzle' : 'sandbox'}
-            onBack={gameState.goToMenu}
+            onBack={handleBack}
             status={status}
             simulationSpeed={gameState.simulationSpeed}
             canClear={canClear}
@@ -284,15 +341,15 @@ const Index = () => {
             onRedo={gameState.redo}
             soundEnabled={gameState.soundEnabled}
             musicEnabled={gameState.musicEnabled}
-            onPlay={() => { setCaughtParts(new Set()); gameState.startSimulation(); }}
+            onPlay={startMachine}
             onPause={gameState.pauseSimulation}
             onResume={gameState.resumeSimulation}
-            onReset={() => { setCaughtParts(new Set()); gameState.stopSimulation(); }}
+            onReset={() => { caughtRef.current = new Set(); setCaughtParts(new Set()); setShowWin(false); wonRef.current = false; gameState.stopSimulation(); }}
             onClear={gameState.clearParts}
             onSpeedChange={gameState.setSimulationSpeed}
-            onToggleSound={() => gameState.setSoundEnabled(!gameState.soundEnabled)}
+            onToggleSound={toggleSound}
             onToggleMusic={() => gameState.setMusicEnabled(!gameState.musicEnabled)}
-            onShowHints={gameState.mode === 'puzzle' && gameState.currentLevel?.hints ? () => setShowHints(true) : undefined}
+            onShowHints={gameState.mode === 'puzzle' && gameState.currentLevel?.hints ? openHints : undefined}
             isCompact={showCompactLayout}
           />
 
@@ -335,7 +392,25 @@ const Index = () => {
 
             {/* Under the field: what to do next, or buttons for the chosen part */}
             <div className="flex w-full items-center justify-center px-1" style={{ minHeight: ACTION_ROW }}>
-              {armedPart ? (
+              {showFailTip && !showWin && !armedPart && !selectedPart ? (
+                <div className="flex max-w-full items-center gap-3 rounded-btn border border-[#f3d9b8] bg-[#fdf1e3] py-1 pl-4 pr-1 text-[#8a4a0b]" role="status">
+                  <Lightbulb className="h-5 w-5 shrink-0" />
+                  <span className="min-w-0 text-[15px] font-semibold leading-tight">
+                    Nästan! Flytta eller vrid en del lite och prova igen.
+                  </span>
+                  {gameState.status === 'running' || gameState.status === 'paused' ? (
+                    <button
+                      type="button"
+                      onClick={() => { caughtRef.current = new Set(); setCaughtParts(new Set()); gameState.stopSimulation(); }}
+                      className="flex min-h-[52px] shrink-0 items-center gap-2 rounded-btn bg-white px-4 font-semibold text-ink touch-manipulation"
+                    >
+                      <RotateCcw className="h-5 w-5" /> Börja om
+                    </button>
+                  ) : (
+                    <span className="w-3" />
+                  )}
+                </div>
+              ) : armedPart ? (
                 <div className="flex max-w-full items-center gap-3 rounded-pill border border-teknik/40 bg-teknik-wash py-1 pl-4 pr-1 text-teknik-deep" role="status">
                   <Hand className="h-5 w-5 shrink-0" />
                   <span className="min-w-0 text-[15px] font-semibold leading-tight">
@@ -391,7 +466,8 @@ const Index = () => {
           </div>
 
           {/* Parts box under the field (phones and iPad portrait) */}
-          {showCompactLayout && (
+          {showCompactLayout && showWin && winPanel('bar')}
+          {showCompactLayout && !showWin && (
             <MobilePartsTray
               availableParts={gameState.currentLevel?.availableParts}
               partLimits={gameState.currentLevel?.partLimits}
@@ -423,16 +499,6 @@ const Index = () => {
           />
         )}
 
-        {gameState.currentLevel && (
-          <WinDialog
-            level={gameState.currentLevel}
-            stars={earnedStars}
-            open={showWin}
-            onReplay={handleReplay}
-            onNextLevel={handleNextLevel}
-            onGoToMenu={() => { setShowWin(false); gameState.goToMenu(); }}
-          />
-        )}
       </div>
     </TooltipProvider>
   );
