@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mekanikverkstan.skolappar.org/sitemap.xml
